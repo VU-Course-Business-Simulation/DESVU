@@ -5,6 +5,7 @@
 #include <iostream>
 #include <memory>
 #include <queue>
+#include <utility>
 
 #include "event.h"
 
@@ -85,11 +86,15 @@ class Simulator {
    *
    * The event will execute at time Now() + event->delay.
    *
+   * The pointer is taken by value and moved into the event queue, so passing
+   * a temporary (e.g. from std::make_shared) costs no reference-count update.
+   *
    * @param event Shared pointer to the event to schedule
    */
-  void Schedule(const std::shared_ptr<Event>& event) {
+  void Schedule(std::shared_ptr<Event> event) {
     event->time = time + event->delay;
-    event_queue.emplace(event->time, event_counter++, event);
+    const double event_time = event->time;
+    event_queue.emplace(event_time, event_counter++, std::move(event));
   }
 
   /**
