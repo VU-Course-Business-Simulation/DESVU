@@ -10,13 +10,7 @@ A lightweight, educational discrete event simulation (DES) library designed for 
 
 ## Features
 
-- **Header-only** - Easy integration, just include and go
-- **Event-based simulation engine** - Schedule and execute events in chronological order
-- **Built-in statistics collection** - Event-based and time-weighted statistics
-- **Clear, documented API** - Designed specifically for learning
-- **Educational examples** - Complete simulations with explanation
-- **C++17** - Standard C++ only, no other dependencies
-- **Tested** - Unit tests with Catch2, run on Linux, Windows and macOS for every change
+DESVU is header-only, so you include `<desvu/desvu.h>` and there is nothing to build or link. A simulator runs your events in order of time, and statistics classes record event-based observations (such as waiting times) and time-weighted values (such as queue lengths). It uses only standard C++17. The examples are complete simulations with explanations, and the unit tests run on Linux, Windows and macOS for every change.
 
 ---
 
@@ -94,7 +88,7 @@ public:
 };
 ```
 
-**Important**: When one event’s `Action()` schedules another event type, that other event class must be declared **before** it is used. A common pattern is to put the class declaration in a header file (e.g., `my_event.h`) and its method definitions in a source file (e.g., `my_event.cpp`). Then other events can `#include "my_event.h"` and safely schedule `MyEvent` instances inside their own `Action()` methods.
+When one event's `Action()` schedules another event type, that other event class must be declared before it is used. A common pattern is to put the class declaration in a header file (e.g., `my_event.h`) and its method definitions in a source file (e.g., `my_event.cpp`). Then other events can `#include "my_event.h"` and safely schedule `MyEvent` instances inside their own `Action()` methods.
 
 ### Simulator
 
@@ -350,7 +344,7 @@ desvu/
 
 ## Installation
 
-DESVU is automatically installed in the Business Simulation JetBrains Academy course. To use DESVU in your own CMake project, first create a normal CMake-based C++ project (with its own `CMakeLists.txt`), then choose **one** of the methods below and add the shown snippets to **your** project’s `CMakeLists.txt`.
+DESVU is automatically installed in the Business Simulation JetBrains Academy course. To use DESVU in your own CMake project, first create a normal CMake-based C++ project (with its own `CMakeLists.txt`), then choose one of the methods below and add its snippet to your project's `CMakeLists.txt`.
 
 ### Method 1: CMake FetchContent (Recommended)
 
@@ -428,15 +422,15 @@ See [`examples/`](examples/) for all examples.
 
 ## Contributing
 
-Contributions are welcome! This is an educational project, so clarity and documentation are paramount.
+Contributions are welcome. DESVU is used for teaching, so clear code and documentation matter most.
 
 ### Guidelines
 
-- **Follow the [code style](#code-style) and the [design rule](#design-rule)**
-- **Add Doxygen comments** to every public class and function
-- **Include tests for new features** (use Catch2)
-- **Keep examples simple** and well-explained
-- **Update documentation**: when you add or change a public function, update its Doxygen comment and its line in the [API Reference](#api-reference). The API Reference is also handed out with the exam, so it must list every public function with its current signature.
+- Follow the [code style](#code-style) and the [design rule](#design-rule).
+- Add Doxygen comments to every public class and function.
+- Add Catch2 tests for new features.
+- Keep the examples simple and explained.
+- When you add or change a public function, update its Doxygen comment and its line in the [API Reference](#api-reference). The API Reference is also handed out with the exam, so it must list every public function with its current signature.
 
 ### Development Workflow
 
@@ -482,9 +476,9 @@ Examine existing tests in `tests/` for more examples.
 
 ## Requirements
 
-- **C++17 or later**
-- **CMake 3.15+** (for building tests and examples)
-- **Catch2** (fetched automatically for the tests)
+- C++17 or later
+- CMake 3.15 or later, for the tests and examples
+- Catch2, which CMake fetches automatically for the tests
 
 [CI](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml) tests every change with the current GCC (Linux), MSVC (Windows) and AppleClang (macOS).
 

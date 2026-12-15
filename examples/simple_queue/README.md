@@ -1,6 +1,6 @@
 # M/M/1 Queue Simulation Example
 
-This is a well-structured example demonstrating how to organize a discrete event simulation project.
+An M/M/1 queue simulation, split over several files the way a larger simulation project would be.
 
 ## File Structure
 
@@ -49,21 +49,11 @@ simple_queue/
    - Aggregates results across replications
    - Compares simulation results with theoretical M/M/1 values
 
-## Design Patterns
+## Design
 
-### Separation of Concerns
-- **Events**: Handle timing and scheduling logic
-- **Server**: Handles queue management and business logic
-- **SimulationConfig**: Isolates parameters and randomness
+The events only decide when something happens. The Server holds the queue and the logic of the system, and `SimulationConfig` holds the parameters and the random number generators. The Server receives references to the `Simulator` and the `SimulationConfig` and owns its `StatsCollector`. The events receive a reference to the Server, and `ArrivalEvent` also one to the configuration.
 
-### Dependency Injection
-- Server receives references to the `Simulator` and `SimulationConfig`, and owns its `StatsCollector`
-- Events receive a reference to the Server (and `ArrivalEvent` also to the configuration)
-- Enables easy testing and configuration changes
-
-### Common Random Numbers
-- Each random process has its own RNG stream
-- Enables variance reduction techniques in advanced studies
+Arrivals and service times each have their own random number generator, so changing one leaves the random numbers of the other the same. The variance reduction technique of common random numbers relies on this.
 
 ## Building
 
@@ -108,12 +98,10 @@ To modify the simulation:
 
 ## Learning Objectives
 
-This example demonstrates:
-- ✅ Modular code organization
-- ✅ Separation of simulation logic from event scheduling
-- ✅ Multiple replication analysis
-- ✅ Confidence interval computation
-- ✅ Comparison with theoretical results
-- ✅ Exporting results to CSV for further analysis
-- ✅ Professional C++ project structure
+This example shows how to:
+- split a simulation over several files
+- keep the logic of the system separate from the events
+- run replications and compute confidence intervals
+- compare simulation results with theoretical values
+- export results to CSV
 

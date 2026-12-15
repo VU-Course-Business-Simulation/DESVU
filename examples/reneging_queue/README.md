@@ -77,8 +77,8 @@ Besides printing a report, the program writes `results.csv` to its working direc
 
 ## Learning Objectives
 
-This example demonstrates:
-- ✅ Scheduling an event that may never happen
-- ✅ Cancelling an event with `Cancel()`
-- ✅ Removing a customer from the middle of a queue
-- ✅ Comparison with theoretical results
+This example shows how to:
+- schedule an event that may never happen
+- cancel an event with `Cancel()`
+- remove a customer from the middle of a queue
+- compare simulation results with theoretical values
