@@ -86,12 +86,24 @@ cd cmake-build-debug/examples/simple_queue
 ./simple_queue      # Linux/Mac
 ```
 
+## Analyzing the Results
+
+Besides printing a report, the program writes `results.csv` to its working directory and prints the full path. It contains one row per replication and one column per statistic (`Mean Queue Length`, `Mean Waiting Time`).
+
+- **Excel**: open it via *Data > From Text/CSV* (with Dutch settings, double-clicking the file puts everything in one column).
+- **Python**:
+  ```python
+  import pandas as pd
+  results = pd.read_csv("results.csv")
+  print(results.describe())
+  ```
+
 ## Customization
 
 To modify the simulation:
 
 1. **Change parameters**: Edit values in `main.cpp` when creating `SimulationConfig`
-2. **Add new statistics**: Add calls to `stats.Add()` in Server methods
+2. **Add new statistics**: Add calls to `stats.Add()` (event-based) or `stats.Update()` (time-weighted) in Server methods
 3. **Modify server logic**: Edit `Server::HandleArrival()` or `Server::ServiceCompleted()`
 4. **Add new events**: Create new event classes in events.h/cpp
 
@@ -103,5 +115,6 @@ This example demonstrates:
 - ✅ Multiple replication analysis
 - ✅ Confidence interval computation
 - ✅ Comparison with theoretical results
+- ✅ Exporting results to CSV for further analysis
 - ✅ Professional C++ project structure
 

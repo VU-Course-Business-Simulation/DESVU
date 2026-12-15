@@ -8,6 +8,7 @@
  * - Statistics collection (waiting time, queue length, utilization)
  * - Using random distributions (exponential for both arrivals and service)
  * - Running multiple runs for statistical accuracy
+ * - Exporting the replication results to CSV for Excel or Python
  *
  * M/M/1 Queue Model:
  * - M: Markovian (exponential) interarrival times
@@ -23,6 +24,8 @@
 
 #include <desvu/desvu.h>
 
+#include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -121,6 +124,18 @@ int main() {
 
   // Print theoretical comparison
   PrintTheoreticalResults(config.arrival_rate, config.service_rate);
+
+  // Write one row per replication to CSV for analysis in Excel or Python
+  const std::filesystem::path csv_path =
+      std::filesystem::absolute("results.csv");
+  std::ofstream csv_file(csv_path);
+  if (!csv_file) {
+    std::cerr << "Could not write " << csv_path.string() << "\n";
+    return 1;
+  }
+  stats.WriteCsv(csv_file);
+  std::cout << "\nReplication results written to: " << csv_path.string()
+            << "\n";
 
   return 0;
 }
