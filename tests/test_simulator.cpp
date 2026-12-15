@@ -121,6 +121,25 @@ TEST_CASE("Simulator run with time limit", "[simulator]") {
   REQUIRE(sim.Now() == 10.0);
 }
 
+// Test that the clock ends at the time limit when events run out before it
+TEST_CASE("Simulator run with time limit after last event", "[simulator]") {
+  Simulator sim;
+  double exec_time = -1.0;
+
+  sim.Schedule(std::make_shared<TestEvent>(5.0, &exec_time));
+  sim.Run(10.0);
+
+  REQUIRE(exec_time == 5.0);
+  REQUIRE(sim.Now() == 10.0);
+}
+
+// Test that a time limit advances the clock even without any events
+TEST_CASE("Simulator empty run with time limit", "[simulator]") {
+  Simulator sim;
+  sim.Run(10.0);
+  REQUIRE(sim.Now() == 10.0);
+}
+
 // Test that a later Run continues where the previous Run stopped
 TEST_CASE("Simulator continues over multiple runs", "[simulator]") {
   Simulator sim;
