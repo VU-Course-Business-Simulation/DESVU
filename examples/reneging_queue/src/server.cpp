@@ -1,8 +1,9 @@
 #include "server.h"
 
 #include <algorithm>
-#include <cassert>
 #include <memory>
+#include <stdexcept>
+#include <string>
 
 #include "events.h"
 
@@ -59,7 +60,10 @@ void Server::HandleAbandonment(std::size_t customer_id) {
   auto customer = std::find_if(
       queue_.begin(), queue_.end(),
       [customer_id](const Customer& c) { return c.id == customer_id; });
-  assert(customer != queue_.end() && "abandonment of a customer not waiting");
+  if (customer == queue_.end()) {
+    throw std::logic_error("Server::HandleAbandonment: customer " +
+                           std::to_string(customer_id) + " is not waiting");
+  }
   queue_.erase(customer);
   stats_.Update("Queue Length", sim_.Now(),
                 static_cast<double>(queue_.size()));

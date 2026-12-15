@@ -70,7 +70,7 @@ Besides printing a report, the program writes `results.csv` to its working direc
 
 ## Things to Try
 
-1. **Remove the cancellation**: comment out the `Cancel()` call in `Server::HandleServiceCompletion()` and run a Debug build. The `assert` in `Server::HandleAbandonment()` fails, because a customer who is already being served still tries to leave the queue
+1. **Remove the cancellation**: comment out the `Cancel()` call in `Server::HandleServiceCompletion()` and run the program. `Server::HandleAbandonment()` throws an error, because a customer who is already being served still tries to leave the queue
 2. **Overloaded system**: set the arrival rate above the service rate. Without reneging the queue grows without bound; with reneging it stays finite
 3. **Patience**: make customers more or less patient and see how the fraction that leaves and the waiting time of served customers change
 4. **Event log**: run one replication with `verbose = true` and follow a customer from arrival to service or abandonment

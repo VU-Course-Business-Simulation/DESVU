@@ -58,6 +58,7 @@ class Server {
    * Removes the customer from the queue.
    *
    * @param customer_id Number of the customer who leaves
+   * @throws std::logic_error if that customer is not waiting
    */
   void HandleAbandonment(std::size_t customer_id);
 
