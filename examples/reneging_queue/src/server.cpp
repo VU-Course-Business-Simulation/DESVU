@@ -57,14 +57,14 @@ void Server::HandleServiceCompletion() {
 void Server::HandleAbandonment(std::size_t customer_id) {
   // The customer must still be waiting: the event is cancelled when service
   // starts
-  auto customer = std::find_if(
+  auto position = std::find_if(
       queue_.begin(), queue_.end(),
       [customer_id](const Customer& c) { return c.id == customer_id; });
-  if (customer == queue_.end()) {
+  if (position == queue_.end()) {
     throw std::logic_error("Server::HandleAbandonment: customer " +
                            std::to_string(customer_id) + " is not waiting");
   }
-  queue_.erase(customer);
+  queue_.erase(position);
   stats_.Update("Queue Length", sim_.Now(),
                 static_cast<double>(queue_.size()));
   stats_.Add("Abandoned", 1.0);
