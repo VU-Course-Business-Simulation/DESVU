@@ -108,13 +108,12 @@ class Simulator {
    * @throws std::invalid_argument if until lies before the current time
    */
   void Run(double until = -1.0) {
-    if (until >= 0.0 && until < time)
-      throw std::invalid_argument(
-          "Simulator::Run: until (" + std::to_string(until) +
-          ") is earlier than the current time (" + std::to_string(time) + ")");
+    const bool has_time_limit = until >= 0.0;
+    if (has_time_limit && until < time)
+      throw std::invalid_argument("Simulator::Run: until lies before Now()");
 
     while (!event_queue.empty()) {
-      if (until >= 0.0 && event_queue.top().time > until) break;
+      if (has_time_limit && event_queue.top().time > until) break;
 
       auto [event_time, id, event] = event_queue.top();
       event_queue.pop();
@@ -130,7 +129,7 @@ class Simulator {
       event->Action(*this);
     }
 
-    if (until >= 0.0) time = until;
+    if (has_time_limit) time = until;
   }
 };
 
