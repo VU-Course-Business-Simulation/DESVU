@@ -13,9 +13,8 @@
  * - M: Markovian (exponential) interarrival times
  * - M: Markovian (exponential) service times
  * - 1: Single server
- * - +M: Markovian (exponential) patience of waiting customers. A customer
- *   whose patience runs out before service starts leaves the queue
- *   ("reneging")
+ * - +M: Markovian (exponential) patience. A waiting customer whose patience
+ *   runs out leaves the queue ("reneging")
  *
  * Learning Objectives:
  * 1. Scheduling an event that may never happen
@@ -97,8 +96,7 @@ void PrintTheoreticalResults(double arrival_rate, double service_rate,
     return;
   }
 
-  // The terms p_n shrink quickly once (n - 1)θ exceeds λ, so a few thousand
-  // states are more than enough
+  // Terms shrink fast once (n - 1)θ exceeds λ, so 10000 states are plenty
   const int kMaxCustomers = 10000;
   double p_n = 1.0;  // Unnormalized probability of n customers, p_0 = 1
   double total = 1.0;

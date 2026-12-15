@@ -142,8 +142,7 @@ TEST_CASE("TimeWeightedStats end time before last update",
   stats.Update(0.0, 10.0);
   stats.Update(5.0, 20.0);
 
-  // Trying to get average at time 3 (before second update at time 5) should
-  // throw
+  // Time 3 lies before the last update (time 5), so Average throws
   REQUIRE_THROWS_AS(stats.Average(3.0), std::invalid_argument);
 
   // Average at time equal to last update should work

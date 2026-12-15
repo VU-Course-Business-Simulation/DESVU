@@ -36,8 +36,7 @@ class Event {
   double Delay() const { return delay_; }
 
   /**
-   * @return Absolute execution time, set when the event is scheduled
-   * (0 before that)
+   * @return Absolute execution time, set by Schedule() (0 before that)
    */
   double Time() const { return time_; }
 

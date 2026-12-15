@@ -26,8 +26,7 @@ struct SimulationConfig {
   std::exponential_distribution<double> patience_dist;
 
   /**
-   * @brief Constructs simulation configuration for the M/M/1 queue with
-   * reneging.
+   * @brief Constructs the configuration of the M/M/1 queue with reneging.
    *
    * Default values:
    * - Simulation time: 10000.0 time units

@@ -188,8 +188,7 @@ TEST_CASE("EventStats confidence interval zero variance",
 
   auto ci = stats.ConfidenceInterval95();
 
-  // With zero variance, confidence interval should be very tight around the
-  // mean
+  // With zero variance, the confidence interval is tight around the mean
   REQUIRE_THAT(ci.first, Catch::Matchers::WithinAbs(10.0, 0.001));
   REQUIRE_THAT(ci.second, Catch::Matchers::WithinAbs(10.0, 0.001));
 }

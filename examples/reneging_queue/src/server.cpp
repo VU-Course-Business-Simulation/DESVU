@@ -55,8 +55,7 @@ void Server::HandleServiceCompletion() {
 }
 
 void Server::HandleAbandonment(std::size_t customer_id) {
-  // The customer must still be waiting: the event is cancelled when service
-  // starts
+  // Must still be waiting: starting service cancels the abandonment
   auto position = std::find_if(
       queue_.begin(), queue_.end(),
       [customer_id](const Customer& c) { return c.id == customer_id; });

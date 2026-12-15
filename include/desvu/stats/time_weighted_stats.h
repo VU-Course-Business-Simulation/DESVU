@@ -69,8 +69,7 @@ class TimeWeightedStats {
   }
 
   /**
-   * @return Number of successful Update() calls (the initial value at time 0
-   * does not count)
+   * @return Number of successful Update() calls (not the initial value)
    */
   std::size_t Count() const { return update_count_; }
 
