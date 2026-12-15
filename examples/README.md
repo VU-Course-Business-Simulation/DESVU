@@ -5,6 +5,7 @@ Each example is a complete simulation that you can build and run. All examples u
 | Example | Model | What it shows | Level |
 |---|---|---|---|
 | [`simple_queue`](simple_queue/) | M/M/1 queue | Scheduling events, event-based and time-weighted statistics, replications, CSV export | Beginner |
+| [`reneging_queue`](reneging_queue/) | M/M/1 queue with impatient customers | Cancelling events | Intermediate |
 
 ## Structure
 

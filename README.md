@@ -63,7 +63,12 @@ int main() {
 Event executed at time 5
 ```
 
-For a complete M/M/1 queueing system example with arrivals, service, and statistics, see [`examples/simple_queue/`](examples/simple_queue/). TODO: Add more examples (G/G/c).
+Complete examples are in [`examples/`](examples/):
+
+| Example | Model | What it shows | Level |
+|---|---|---|---|
+| [`simple_queue`](examples/simple_queue/) | M/M/1 queue | Scheduling events, event-based and time-weighted statistics, replications, CSV export | Beginner |
+| [`reneging_queue`](examples/reneging_queue/) | M/M/1 queue with impatient customers | Cancelling events | Intermediate |
 
 ---
 
@@ -314,17 +319,21 @@ desvu/
 └── examples/
     ├── CMakeLists.txt
     ├── README.md
-    └── simple_queue/           # M/M/1 queue example
+    ├── simple_queue/           # M/M/1 queue example
+    │   ├── CMakeLists.txt
+    │   ├── README.md
+    │   └── src/
+    │       ├── main.cpp
+    │       ├── simulation_config.h
+    │       ├── customer.h
+    │       ├── server.h
+    │       ├── server.cpp
+    │       ├── events.h
+    │       └── events.cpp
+    └── reneging_queue/         # M/M/1 queue with impatient customers
         ├── CMakeLists.txt
         ├── README.md
-        └── src/
-            ├── main.cpp
-            ├── simulation_config.h
-            ├── customer.h
-            ├── server.h
-            ├── server.cpp
-            ├── events.h
-            └── events.cpp
+        └── src/                # Same files as simple_queue
 ```
 
 ---

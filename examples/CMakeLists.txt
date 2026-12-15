@@ -28,6 +28,9 @@ endfunction()
 # Multi-file structured example (M/M/1 queue)
 add_desvu_subdirectory_example(simple_queue)
 
+# M/M/1 queue with impatient customers (cancelling events)
+add_desvu_subdirectory_example(reneging_queue)
+
 # ============================================================================
 # Instructions for Adding New Examples
 # ============================================================================
