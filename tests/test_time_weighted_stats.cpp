@@ -6,6 +6,7 @@
 #include <desvu/desvu.h>
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 #include <stdexcept>
 
 using namespace desvu;
@@ -85,6 +86,16 @@ TEST_CASE("TimeWeightedStats backward time error", "[time_weighted_stats]") {
   stats.Update(5.0, 10.0);
 
   REQUIRE_THROWS_AS(stats.Update(3.0, 5.0), std::invalid_argument);
+}
+
+// The message says which call failed and for which statistic
+TEST_CASE("TimeWeightedStats backward time message", "[time_weighted_stats]") {
+  TimeWeightedStats stats("Queue Length");
+  stats.Update(5.0, 10.0);
+
+  REQUIRE_THROWS_WITH(stats.Update(3.0, 5.0),
+                      "TimeWeightedStats::Update: time lies before the last "
+                      "update of 'Queue Length'");
 }
 
 // Test constant value over time

@@ -7,8 +7,8 @@
 #include <iomanip>
 #include <numeric>
 #include <sstream>
-#include <string>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -113,7 +113,8 @@ class EventStats {
   std::pair<double, double> ConfidenceInterval95() const {
     if (observations_.size() < 2) {
       throw std::invalid_argument(
-          "Need at least 2 observations to compute confidence interval");
+          "EventStats::ConfidenceInterval95: needs at least 2 observations "
+          "of '" + name_ + "'");
     }
 
     double mean = Average();
