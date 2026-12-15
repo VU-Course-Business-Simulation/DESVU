@@ -19,36 +19,20 @@ namespace desvu {
 namespace detail {
 
 /**
- * @brief Represents an event in the priority queue.
- *
- * Wraps an event with its scheduled time and unique ID for ordering.
+ * @brief An event in the priority queue, with its execution time and a
+ * unique ID in order of scheduling.
  */
 struct ScheduledEvent {
-  double time;                   ///< Scheduled execution time
-  std::size_t id;                ///< Unique event identifier
-  std::shared_ptr<Event> event;  ///< The actual event
+  double time;
+  std::size_t id;
+  std::shared_ptr<Event> event;
 
   /**
-   * @brief Constructs a scheduled event.
-   * @param t Execution time
-   * @param i Unique identifier
-   * @param e Shared pointer to the event
-   */
-  ScheduledEvent(double t, std::size_t i, std::shared_ptr<Event> e)
-      : time(t), id(i), event(std::move(e)) {}
-
-  /**
-   * @brief Comparison operator for priority queue ordering.
-   *
-   * Creates a min-heap with earliest time having highest priority.
-   * Ties are broken by ID (lower ID = scheduled earlier).
-   *
-   * @param other The other scheduled event to compare with
-   * @return true if this event has lower priority than other
+   * @brief Ordering for std::priority_queue, which puts the largest element
+   * on top. The comparison is reversed, so the earliest time comes first;
+   * equal times run in order of scheduling (lower ID first).
    */
   bool operator<(const ScheduledEvent& other) const {
-    // min-heap (earliest time has highest priority)
-    // Break ties by id (lower id = scheduled earlier = higher priority)
     if (time != other.time) return time > other.time;
     return id > other.id;
   }
@@ -64,10 +48,10 @@ struct ScheduledEvent {
  */
 class Simulator {
  private:
-  double time;                ///< Current simulation time
-  bool log_events;            ///< Whether to log events to console
-  std::size_t event_counter;  ///< Counter for unique event IDs
-  std::priority_queue<detail::ScheduledEvent> event_queue;  ///< Event queue
+  double time_;                ///< Current simulation time
+  bool log_events_;            ///< Whether to log events to console
+  std::size_t event_counter_;  ///< Counter for unique event IDs
+  std::priority_queue<detail::ScheduledEvent> event_queue_;
 
  public:
   /**
@@ -75,13 +59,13 @@ class Simulator {
    * @param log_events Whether to log events to console
    */
   explicit Simulator(bool log_events = false)
-      : time(0.0), log_events(log_events), event_counter(0) {}
+      : time_(0.0), log_events_(log_events), event_counter_(0) {}
 
   /**
    * @brief Returns the current simulation time.
    * @return Current time
    */
-  double Now() const { return time; }
+  double Now() const { return time_; }
 
   /**
    * @brief Schedules an event for future execution.
@@ -91,8 +75,8 @@ class Simulator {
    * @param event Shared pointer to the event to schedule
    */
   void Schedule(std::shared_ptr<Event> event) {
-    event->time = time + event->delay;
-    event_queue.emplace(event->time, event_counter++, std::move(event));
+    event->time = time_ + event->delay;
+    event_queue_.push({event->time, event_counter_++, std::move(event)});
   }
 
   /**
@@ -109,27 +93,27 @@ class Simulator {
    */
   void Run(double until = -1.0) {
     const bool has_time_limit = until >= 0.0;
-    if (has_time_limit && until < time)
+    if (has_time_limit && until < time_)
       throw std::invalid_argument("Simulator::Run: until lies before Now()");
 
-    while (!event_queue.empty()) {
-      if (has_time_limit && event_queue.top().time > until) break;
+    while (!event_queue_.empty()) {
+      if (has_time_limit && event_queue_.top().time > until) break;
 
-      auto [event_time, id, event] = event_queue.top();
-      event_queue.pop();
+      auto [event_time, id, event] = event_queue_.top();
+      event_queue_.pop();
 
       if (event->cancelled) continue;
 
-      time = event_time;
+      time_ = event_time;
 
-      if (log_events)
+      if (log_events_)
         std::cout << "t=" << std::setw(6) << std::setprecision(1) << std::fixed
-                  << time << " | " << event->ToString() << "\n";
+                  << time_ << " | " << event->ToString() << "\n";
 
       event->Action(*this);
     }
 
-    if (has_time_limit) time = until;
+    if (has_time_limit) time_ = until;
   }
 };
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstddef>
 #include <iomanip>
 #include <sstream>
 #include <string>
@@ -22,7 +23,7 @@ class TimeWeightedStats {
   double integral_;
   double min_;
   double max_;
-  size_t update_count_;
+  std::size_t update_count_;
 
  public:
   /**
@@ -69,7 +70,7 @@ class TimeWeightedStats {
    * @brief Gets the number of updates.
    * @return Number of times Update() was called
    */
-  size_t Count() const { return update_count_; }
+  std::size_t Count() const { return update_count_; }
 
   /**
    * @brief Computes the time-weighted average.

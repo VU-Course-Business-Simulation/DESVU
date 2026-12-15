@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <cstddef>
 #include <iomanip>
 #include <numeric>
 #include <sstream>
@@ -43,7 +44,7 @@ class EventStats {
    * @brief Gets the number of observations.
    * @return Number of observations collected
    */
-  size_t Count() const { return observations_.size(); }
+  std::size_t Count() const { return observations_.size(); }
 
   /**
    * @brief Computes the average of all observations.
@@ -117,7 +118,7 @@ class EventStats {
 
     double mean = Average();
     double std_dev = StandardDeviation();
-    size_t n = observations_.size();
+    std::size_t n = observations_.size();
 
     // Compute standard error
     double std_error = std_dev / std::sqrt(static_cast<double>(n));
@@ -139,7 +140,7 @@ class EventStats {
           2.056,  2.052, 2.048, 2.045          // df = 26-29
       };  // See https://en.wikipedia.org/wiki/Student%27s_t-distribution
 
-      size_t df = n - 1;
+      std::size_t df = n - 1;
       // Assert df is in valid range for the table
       assert(df > 0 && df <= 29);
       critical_value = t_values[df - 1];
