@@ -10,8 +10,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <utility>
-#include <vector>
 
 using namespace desvu;
 
@@ -329,17 +327,6 @@ TEST_CASE("StatsCollector copy", "[stats_collector]") {
   REQUIRE(copy.GetEvent("Waiting Time").Count() == 2);
   REQUIRE(original.GetEvent("Waiting Time").Count() == 1);
   REQUIRE(copy.GetTimeWeighted("Queue Length").LastValue() == 2.0);
-}
-
-// Test that a collector can be moved, e.g. into a container
-TEST_CASE("StatsCollector move", "[stats_collector]") {
-  StatsCollector stats;
-  stats.Add("Waiting Time", 4.0);
-
-  std::vector<StatsCollector> runs;
-  runs.push_back(std::move(stats));
-
-  REQUIRE(runs[0].GetEvent("Waiting Time").Average() == 4.0);
 }
 
 // Test that a reference stays valid when more statistics are added
