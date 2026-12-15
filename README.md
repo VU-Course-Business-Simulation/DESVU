@@ -192,6 +192,9 @@ Abstract base class for simulation events.
 - **Constructor**: `Event(double delay)` - Create event with specified delay
 - **Virtual method**: `void Action(Simulator& sim)` - Implement event behavior
 - **Method**: `void Cancel()` - Mark event as cancelled so its Action will not be executed when the simulator processes it (it remains queued internally)
+- **Method**: `double Delay() const` - Delay from scheduling to execution
+- **Method**: `double Time() const` - Absolute execution time, set by `Simulator::Schedule` (0 before that)
+- **Method**: `bool IsCancelled() const` - Whether `Cancel()` was called
 - **Virtual method**: `std::string ToString() const` - Returns a textual description of the event; override this in your own event types to provide meaningful log messages, which are printed when the `Simulator` is constructed with `log_events = true`.
 
 ### `desvu::Simulator`
@@ -460,10 +463,13 @@ This project follows the [Google C++ Style Guide](https://google.github.io/style
 
 Quick reference:
 - Files: `snake_case.h`
-- Classes: `PascalCase`
-- Functions: `PascalCase` (public), `snake_case` (private)
-- Variables: `snake_case`
-- Constants: `UPPER_CASE`
+- Classes and functions: `PascalCase`
+- Variables: `snake_case`, private members with a trailing underscore (`queue_`)
+- Constants: `kPascalCase`
+
+### Design Rule
+
+Use a `struct` with public members for plain data, and a `class` with private members for objects with behaviour. A type is plain data when every combination of field values is valid, such as a configuration, a location or a customer. Members are private when they must stay consistent with each other, or when only the class itself may change them, such as a queue and its busy flag, or the simulation clock. Other code changes that state through the class's functions and reads it through `const` getters. Objects that don't own what they use refer to it by reference; use a pointer only where a reference can't be used, such as when it may be null, may point to something else later, or is stored in a container. Use `std::shared_ptr` only for events, which both the simulator and your code hold.
 
 ### Testing
 

@@ -216,6 +216,26 @@ TEST_CASE("Simulator cancel event", "[simulator]") {
   REQUIRE(exec_time == -1.0);  // Event should not execute
 }
 
+// The simulator sets an event's execution time when it is scheduled
+TEST_CASE("Event fields are readable", "[simulator]") {
+  Simulator sim;
+  double exec_time = -1.0;
+  auto first = std::make_shared<TestEvent>(4.0, &exec_time);
+  sim.Schedule(first);
+  sim.Run();
+
+  auto second = std::make_shared<TestEvent>(2.5, &exec_time);
+  REQUIRE(second->Delay() == 2.5);
+  REQUIRE(second->Time() == 0.0);
+  REQUIRE_FALSE(second->IsCancelled());
+
+  sim.Schedule(second);
+  REQUIRE(second->Time() == 6.5);
+
+  second->Cancel();
+  REQUIRE(second->IsCancelled());
+}
+
 // Test chained event scheduling
 TEST_CASE("Simulator chained events", "[simulator]") {
   Simulator sim;

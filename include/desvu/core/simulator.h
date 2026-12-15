@@ -70,13 +70,13 @@ class Simulator {
   /**
    * @brief Schedules an event for future execution.
    *
-   * The event will execute at time Now() + event->delay.
+   * The event will execute at time Now() + event->Delay().
    *
    * @param event Shared pointer to the event to schedule
    */
   void Schedule(std::shared_ptr<Event> event) {
-    event->time = time_ + event->delay;
-    event_queue_.push({event->time, event_counter_++, std::move(event)});
+    event->time_ = time_ + event->delay_;
+    event_queue_.push({event->time_, event_counter_++, std::move(event)});
   }
 
   /**
@@ -102,7 +102,7 @@ class Simulator {
       auto [event_time, id, event] = event_queue_.top();
       event_queue_.pop();
 
-      if (event->cancelled) continue;
+      if (event->IsCancelled()) continue;
 
       time_ = event_time;
 
