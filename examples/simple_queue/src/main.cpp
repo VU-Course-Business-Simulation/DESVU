@@ -67,9 +67,9 @@ SimRunResults RunSimulation(SimulationConfig& config, bool verbose = false) {
 
   // Get statistics from server
   auto& stats = server.GetStats();
-  double mean_wait_time = stats.GetEvent("Waiting Time")->Average();
+  double mean_wait_time = stats.GetEvent("Waiting Time").Average();
   double mean_queue_length =
-      stats.GetTimeWeighted("Queue Length")->Average(config.sim_time);
+      stats.GetTimeWeighted("Queue Length").Average(config.sim_time);
 
   return SimRunResults{mean_wait_time, mean_queue_length};
 }

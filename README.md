@@ -228,8 +228,8 @@ Container for managing multiple statistics.
 
 - **Method**: `void Add(const std::string& name, double value)` - Add event-based observation
 - **Method**: `void Update(const std::string& name, double time, double value)` - Update time-weighted statistic to a new value (the three-argument `Add` is a deprecated alias)
-- **Method**: `const EventStats* GetEvent(const std::string& name) const` - Get event-based statistic
-- **Method**: `const TimeWeightedStats* GetTimeWeighted(const std::string& name) const`
+- **Method**: `const EventStats& GetEvent(const std::string& name) const` - Get event-based statistic; throws `std::out_of_range` if it does not exist
+- **Method**: `const TimeWeightedStats& GetTimeWeighted(const std::string& name) const` - Get time-weighted statistic; throws `std::out_of_range` if it does not exist
 - **Method**: `std::string Report(double end_time) const` - Generate full report
 - **Method**: `void WriteCsv(std::ostream& out) const` - Write all event-based observations as CSV: one column per statistic (sorted by name), one observation per row
 

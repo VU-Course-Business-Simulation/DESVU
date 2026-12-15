@@ -6,7 +6,9 @@
 #include <desvu/desvu.h>
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 using namespace desvu;
@@ -28,10 +30,9 @@ TEST_CASE("StatsCollector add event-based observations", "[stats_collector]") {
 
   REQUIRE(collector.HasEvent("Waiting Time"));
 
-  const EventStats* stats = collector.GetEvent("Waiting Time");
-  REQUIRE(stats != nullptr);
-  REQUIRE(stats->Count() == 3);
-  REQUIRE(stats->Average() == 5.0);
+  const EventStats& stats = collector.GetEvent("Waiting Time");
+  REQUIRE(stats.Count() == 3);
+  REQUIRE(stats.Average() == 5.0);
 }
 
 // Test adding time-weighted observations
@@ -45,10 +46,9 @@ TEST_CASE("StatsCollector add time-weighted observations",
 
   REQUIRE(collector.HasTimeWeighted("Queue Length"));
 
-  const TimeWeightedStats* stats = collector.GetTimeWeighted("Queue Length");
-  REQUIRE(stats != nullptr);
-  REQUIRE(stats->Count() == 4);  // Constructor + 3 updates
-  REQUIRE(stats->LastValue() == 3.0);
+  const TimeWeightedStats& stats = collector.GetTimeWeighted("Queue Length");
+  REQUIRE(stats.Count() == 4);  // Constructor + 3 updates
+  REQUIRE(stats.LastValue() == 3.0);
 }
 
 // Test automatic creation of statistics
@@ -62,8 +62,8 @@ TEST_CASE("StatsCollector automatic creation", "[stats_collector]") {
   // Second call should use existing statistic
   collector.Add("New Stat", 20.0);
 
-  const EventStats* stats = collector.GetEvent("New Stat");
-  REQUIRE(stats->Count() == 2);
+  const EventStats& stats = collector.GetEvent("New Stat");
+  REQUIRE(stats.Count() == 2);
 }
 
 // Test multiple statistics
@@ -87,8 +87,9 @@ TEST_CASE("StatsCollector multiple statistics", "[stats_collector]") {
 TEST_CASE("StatsCollector get non-existent", "[stats_collector]") {
   StatsCollector collector;
 
-  REQUIRE(collector.GetEvent("NonExistent") == nullptr);
-  REQUIRE(collector.GetTimeWeighted("NonExistent") == nullptr);
+  REQUIRE_THROWS_AS(collector.GetEvent("NonExistent"), std::out_of_range);
+  REQUIRE_THROWS_AS(collector.GetTimeWeighted("NonExistent"),
+                    std::out_of_range);
 }
 
 // Test getting event-based names
@@ -173,10 +174,11 @@ TEST_CASE("StatsCollector mixed statistics", "[stats_collector]") {
   REQUIRE(collector.EventNames().size() == 2);
   REQUIRE(collector.TimeWeightedNames().size() == 2);
 
-  REQUIRE(collector.GetEvent("Waiting Time") != nullptr);
-  REQUIRE(collector.GetTimeWeighted("Queue Length") != nullptr);
-  REQUIRE(collector.GetTimeWeighted("Waiting Time") == nullptr);
-  REQUIRE(collector.GetEvent("Queue Length") == nullptr);
+  REQUIRE_NOTHROW(collector.GetEvent("Waiting Time"));
+  REQUIRE_NOTHROW(collector.GetTimeWeighted("Queue Length"));
+  REQUIRE_THROWS_AS(collector.GetTimeWeighted("Waiting Time"),
+                    std::out_of_range);
+  REQUIRE_THROWS_AS(collector.GetEvent("Queue Length"), std::out_of_range);
 }
 
 // Test realistic simulation scenario
@@ -204,11 +206,11 @@ TEST_CASE("StatsCollector realistic simulation scenario", "[stats_collector]") {
   REQUIRE(stats.HasTimeWeighted("Queue Length"));
 
   // Verify counts
-  const auto* waiting = stats.GetEvent("Waiting Time");
-  REQUIRE(waiting->Count() == 2);
+  const auto& waiting = stats.GetEvent("Waiting Time");
+  REQUIRE(waiting.Count() == 2);
 
-  const auto* queue = stats.GetTimeWeighted("Queue Length");
-  REQUIRE(queue->Count() == 3);  // Constructor + 2 updates
+  const auto& queue = stats.GetTimeWeighted("Queue Length");
+  REQUIRE(queue.Count() == 3);  // Constructor + 2 updates
 
   // Generate report
   std::string report = stats.Report(10.0);
@@ -232,8 +234,8 @@ TEST_CASE("StatsCollector backward time error", "[stats_collector]") {
   // Adding at later time should work
   collector.Update("Queue Length", 7.0, 1);
 
-  const auto* queue = collector.GetTimeWeighted("Queue Length");
-  REQUIRE(queue->Count() == 5);  // Constructor + 4 successful updates
+  const auto& queue = collector.GetTimeWeighted("Queue Length");
+  REQUIRE(queue.Count() == 5);  // Constructor + 4 successful updates
 }
 
 // Writes the collector's CSV to a string
@@ -323,5 +325,16 @@ TEST_CASE("StatsCollector deprecated time-weighted Add", "[stats_collector]") {
 
   REQUIRE(collector.HasTimeWeighted("Queue Length"));
   REQUIRE_FALSE(collector.HasEvent("Queue Length"));
-  REQUIRE(collector.GetTimeWeighted("Queue Length")->Average(10.0) == 1.0);
+  REQUIRE(collector.GetTimeWeighted("Queue Length").Average(10.0) == 1.0);
+}
+
+// Test that a missing statistic gives an error message naming it
+TEST_CASE("StatsCollector get missing statistic message", "[stats_collector]") {
+  StatsCollector collector;
+  REQUIRE_THROWS_WITH(collector.GetEvent("Waitng Time"),
+                      "StatsCollector::GetEvent: no event-based statistic "
+                      "named 'Waitng Time'");
+  REQUIRE_THROWS_WITH(collector.GetTimeWeighted("Queue"),
+                      "StatsCollector::GetTimeWeighted: no time-weighted "
+                      "statistic named 'Queue'");
 }
