@@ -14,21 +14,24 @@ A lightweight, educational discrete event simulation (DES) library designed for 
 - ✅ **Event-based simulation engine** - Schedule and execute events in chronological order
 - ✅ **Built-in statistics collection** - Event-based and time-weighted statistics
 - ✅ **Clear, documented API** - Designed specifically for learning
-- ✅ **Educational examples** - Complete working simulation with explanation
-- ✅ **Modern C++17** - Clean, modern code following best practices
-- ✅ **Comprehensive tests** - Unit tests using Catch2
+- ✅ **Educational examples** - Complete simulations with explanation
+- ✅ **C++17** - Standard C++ only, no other dependencies
+- ✅ **Tested** - Unit tests with Catch2, run on Linux, Windows and macOS for every change
 
 ---
 
 ## Table of Contents
 
 - [Quick Start](#quick-start)
-- [Installation](#installation)
 - [Core Concepts](#core-concepts)
 - [API Reference](#api-reference)
 - [Quick Reference](#quick-reference)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
 - [Building and Testing](#building-and-testing)
 - [Contributing](#contributing)
+- [Educational Use](#educational-use)
+- [Requirements](#requirements)
 - [License](#license)
 
 ---
@@ -100,13 +103,11 @@ The simulator manages time and executes events in chronological order:
 
 - `sim.Now()` - Get current simulation time
 - `sim.Schedule(event)` - Schedule an event for future execution
-- `sim.Run(until)` - Run simulation until specified time or queue empty
+- `sim.Run(until)` - Run the simulation up to time `until` (or until no events are left)
 
 ### Logging a discrete event simulation
 
-It is often helpful to see a trace of which events fire at what simulation times, especially while developing or debugging your model.
- 
-When initializing `Simulator` with `log_events = true` (default is `false`), it will print `Event.ToString()` of all (non-cancelled) `Events` along the way. Override `Event.ToString()` for your own message. Using the same example code from [Quick Start](#quick-start):
+While developing or debugging a model, it helps to see which events run at which times. Construct the `Simulator` with `log_events = true` (default is `false`) and it prints the time and `ToString()` of every event it runs (cancelled events are skipped). Override `ToString()` for your own message:
 
 ```cpp
 #include <desvu/desvu.h>
@@ -115,26 +116,25 @@ When initializing `Simulator` with `log_events = true` (default is `false`), it 
 
 class PrintEvent : public desvu::Event {
 public:
-  explicit PrintEvent(double delay) : Event(delay) {}
+    explicit PrintEvent(double delay) : Event(delay) {}
 
-  void Action(desvu::Simulator& sim) override {} // Empty
+    void Action(desvu::Simulator& /*sim*/) override {}  // Does nothing
 
-  std::string ToString() const { return "This is MyEvent!"; }
+    std::string ToString() const override { return "This is PrintEvent!"; }
 };
 
 int main() {
-  desvu::Simulator sim(true);
-  auto event = std::make_shared<PrintEvent>(5.0);
-  sim.Schedule(event);
-  sim.Run(10.0);
-  return 0;
+    desvu::Simulator sim(true);  // log_events = true
+    sim.Schedule(std::make_shared<PrintEvent>(5.0));
+    sim.Run(10.0);
+    return 0;
 }
 ```
+
 **Output:**
 ```
-t=   5.0 | This is MyEvent!
+t=   5.0 | This is PrintEvent!
 ```
-This is useful for debugging and testing correctness of your simulation!
 
 ### Statistics
 
@@ -259,12 +259,13 @@ Container for managing multiple statistics.
 
 #### Scheduling Events
 ```cpp
-// Store in variable first (enables implicit conversion)
+// Schedule directly
+sim.Schedule(std::make_shared<MyEvent>(delay));
+
+// Keep the pointer if you may want to cancel the event later
 auto event = std::make_shared<MyEvent>(delay);
 sim.Schedule(event);
-
-// Cancel a scheduled event (the action will not be executed)
-event->Cancel();
+event->Cancel();  // Its Action() will not be executed
 ```
 
 #### Managing Queues
@@ -275,7 +276,7 @@ waiting_queue.push(customer);    // Add
 Customer next = waiting_queue.front();
 waiting_queue.pop();              // Remove
 if (waiting_queue.empty()) { }   // Check
-size_t length = waiting_queue.size();
+std::size_t length = waiting_queue.size();
 ```
 
 #### Random Number Generation
@@ -309,6 +310,7 @@ desvu/
 ├── CMakeLists.txt              # Root build configuration
 ├── README.md                   # This file
 ├── LICENSE                     # MIT License
+├── .github/workflows/ci.yml    # Tests and coverage on every push
 ├── include/
 │   └── desvu/
 │       ├── desvu.h            # Main header (includes all)
@@ -356,31 +358,24 @@ DESVU is automatically installed in the Business Simulation JetBrains Academy co
 This is also the method used to install DESVU in the Business Simulation JetBrains Academy course. In your top-level `CMakeLists.txt` (or wherever you configure dependencies):
 
 ```cmake
-# Disable building tests and examples for DESVU.
-# These options are defined in the DESVU repository's CMakeLists.txt.
-# The description strings (3rd parameter) appear in CMake GUI tools.
+include(FetchContent)
+
+# Only the library is needed, not DESVU's own tests and examples
 set(DESVU_BUILD_TESTS OFF CACHE BOOL "Build DESVU tests" FORCE)
 set(DESVU_BUILD_EXAMPLES OFF CACHE BOOL "Build DESVU examples" FORCE)
 
-# Declare the DESVU library with its Git repository location
-# GIT_TAG specifies the branch or version to fetch
 FetchContent_Declare(
     desvu
     GIT_REPOSITORY https://github.com/VU-Course-Business-Simulation/DESVU.git
-    GIT_TAG main  # Using main branch; could be changed to a specific version tag like v1.0.0
+    GIT_TAG v2.0.0  # A version tag, or main for the latest version
 )
-
-# Download and make the DESVU library available to the project
-# The library target 'desvu' will be created by the repository's CMakeLists.txt
-# as an INTERFACE library with the correct include directories
 FetchContent_MakeAvailable(desvu)
 
-# Your own executable target that uses DESVU
 add_executable(your_target your_main.cpp)
-
-# Link your executable against the DESVU interface library
 target_link_libraries(your_target PRIVATE desvu)
 ```
+
+Pin a version tag (see the [tags](https://github.com/VU-Course-Business-Simulation/DESVU/tags)) if your code must keep working when DESVU changes.
 
 ### Method 2: Direct Include
 
@@ -399,58 +394,36 @@ Use `#include <desvu/desvu.h>` (or individual headers under `desvu/core/` and `d
 
 ## Building and Testing
 
-If you would like to build the project yourself, run the tests or the examples, follow the steps below.
-
-> **Note on environments**
-> - The commands below are shown in a Unix-style shell form. On Windows PowerShell 5.1, either run each line separately or replace `&&` with `;`.
-> - You need a working C++ toolchain (e.g., GCC, Clang, or MSVC) and a matching CMake generator (e.g., Ninja, NMake, or Makefiles). Use whatever toolchain you normally use for CMake-based C++ projects.
+To build the tests and examples yourself, you need a C++17 compiler and CMake. Opening the folder in CLion also works.
 
 ### Clone and Build
 
 ```bash
 git clone https://github.com/VU-Course-Business-Simulation/DESVU.git
-cd desvu
-mkdir build
-cd build
-cmake ..
-cmake --build .
+cd DESVU
+cmake -S . -B build
+cmake --build build
 ```
 
-If you want to use a specific generator (for example, MinGW Makefiles on Windows, which Clion automatically installs), you can pass it explicitly:
-
-```bash
-cmake .. -G "MinGW Makefiles"
-cmake --build .
-```
+To choose a specific generator, for example the MinGW toolchain that CLion installs on Windows, add `-G "MinGW Makefiles"` to the first `cmake` command.
 
 ### Running Tests
 
 ```bash
-# In build directory
-ctest --output-on-failure
+ctest --test-dir build --output-on-failure
 
-# Or run individual tests
-./test_simulator
-./test_event_stats
-./test_time_weighted_stats
-./test_stats_collector
+# Or run one test program
+./build/tests/test_simulator
 ```
 
 ### Running Examples
 
 ```bash
-# In build directory, navigate to the example
-cd examples/simple_queue
-./simple_queue
-
-# On Windows
-cd examples\simple_queue
-simple_queue.exe
-
-# Or from build root with full path
-./examples/simple_queue/simple_queue      # Unix-like
-examples\simple_queue\simple_queue.exe    # Windows
+./build/examples/simple_queue/simple_queue        # Linux/Mac
+build\examples\simple_queue\simple_queue.exe      # Windows
 ```
+
+See [`examples/`](examples/) for all examples.
 
 ---
 
@@ -460,8 +433,8 @@ Contributions are welcome! This is an educational project, so clarity and docume
 
 ### Guidelines
 
-- **Follow [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html)**
-- **Add comprehensive Doxygen comments**
+- **Follow the [code style](#code-style) and the [design rule](#design-rule)**
+- **Add Doxygen comments** to every public class and function
 - **Include tests for new features** (use Catch2)
 - **Keep examples simple** and well-explained
 - **Update documentation**: when you add or change a public function, update its Doxygen comment and its line in the [API Reference](#api-reference). The API Reference is also handed out with the exam, so it must list every public function with its current signature.
@@ -471,9 +444,9 @@ Contributions are welcome! This is an educational project, so clarity and docume
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature-name`
 3. Make your changes
-4. Write tests and ensure they pass: `ctest`
+4. Write tests and ensure they pass: `ctest --test-dir build`
 5. Update documentation
-6. Submit a pull request
+6. Submit a pull request; CI runs the tests and checks coverage
 
 ### Code Style
 
@@ -510,27 +483,12 @@ Examine existing tests in `tests/` for more examples.
 
 ## Educational Use
 
-This library is designed for teaching discrete event simulation in operations research and computer science courses. It demonstrates:
+DESVU is written for the Business Simulation course at VU. The library is small enough to read in full: the headers show how events are ordered in a priority queue, how the clock advances and how statistics are collected. A good way to learn is to:
 
-- **Event-driven programming**: Understanding event handlers
-- **Priority queues**: How events are ordered by time
-- **Statistical analysis**: Collecting and interpreting simulation results
-- **Stochastic modeling**: Using random variables in simulation
-- **Performance metrics**: Queue length, waiting times, utilization
-
-### For Students
-
-1. Study the header files to understand DES implementation
-2. Modify examples to explore different scenarios
-3. Build your own simulation models from scratch
-4. Experiment with different statistical distributions
-5. Verify results against theoretical formulas
-
-### For Instructors
-
-- Use as a teaching tool for DES concepts
-- Assign modification exercises
-- Compare simulation vs. analytical results
+1. Read the header files to see how the simulation works
+2. Run and change the [examples](examples/)
+3. Compare simulation results with theoretical values
+4. Build your own models
 
 ---
 
@@ -538,11 +496,9 @@ This library is designed for teaching discrete event simulation in operations re
 
 - **C++17 or later**
 - **CMake 3.15+** (for building tests and examples)
-- **Catch2** (automatically fetched for testing)
+- **Catch2** (fetched automatically for the tests)
 
-Compatible with GCC 7+, Clang 5+, MSVC 2017+, AppleClang 10+
-
-TODO: Check correctness of compatibability -> Github Actions?
+[CI](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml) tests every change with the current GCC (Linux), MSVC (Windows) and AppleClang (macOS).
 
 ---
 
