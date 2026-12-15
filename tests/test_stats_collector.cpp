@@ -304,30 +304,6 @@ TEST_CASE("StatsCollector CSV only event-based", "[stats_collector]") {
   REQUIRE(CsvOf(collector).empty());
 }
 
-// Test that the deprecated three-argument Add still updates a time-weighted
-// statistic, like Update
-TEST_CASE("StatsCollector deprecated time-weighted Add", "[stats_collector]") {
-  StatsCollector collector;
-
-#if defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#elif defined(_MSC_VER)
-#pragma warning(push)
-#pragma warning(disable : 4996)
-#endif
-  collector.Add("Queue Length", 5.0, 2.0);
-#if defined(__GNUC__)
-#pragma GCC diagnostic pop
-#elif defined(_MSC_VER)
-#pragma warning(pop)
-#endif
-
-  REQUIRE(collector.HasTimeWeighted("Queue Length"));
-  REQUIRE_FALSE(collector.HasEvent("Queue Length"));
-  REQUIRE(collector.GetTimeWeighted("Queue Length").Average(10.0) == 1.0);
-}
-
 // Test that a missing statistic gives an error message naming it
 TEST_CASE("StatsCollector get missing statistic message", "[stats_collector]") {
   StatsCollector collector;

@@ -70,14 +70,6 @@ class StatsCollector {
   }
 
   /**
-   * @brief Deprecated name of Update(name, time, value).
-   */
-  [[deprecated("Use Update(name, time, value) for time-weighted statistics")]]
-  void Add(const std::string& name, double time, double value) {
-    Update(name, time, value);
-  }
-
-  /**
    * @brief Gets an event-based statistic by name.
    * @param name The name of the statistic
    * @return The EventStats with this name

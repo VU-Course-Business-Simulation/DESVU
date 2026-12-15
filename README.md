@@ -227,7 +227,7 @@ Statistics for time-weighted values (initialized with value 0 at time 0).
 Container for managing multiple statistics.
 
 - **Method**: `void Add(const std::string& name, double value)` - Add event-based observation
-- **Method**: `void Update(const std::string& name, double time, double value)` - Update time-weighted statistic to a new value (the three-argument `Add` is a deprecated alias)
+- **Method**: `void Update(const std::string& name, double time, double value)` - Update time-weighted statistic to a new value
 - **Method**: `const EventStats& GetEvent(const std::string& name) const` - Get event-based statistic; throws `std::out_of_range` if it does not exist
 - **Method**: `const TimeWeightedStats& GetTimeWeighted(const std::string& name) const` - Get time-weighted statistic; throws `std::out_of_range` if it does not exist
 - **Method**: `std::string Report(double end_time) const` - Generate full report
