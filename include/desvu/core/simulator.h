@@ -101,11 +101,8 @@ class Simulator {
    * Processes events in chronological order until the queue is empty
    * or the time limit is reached.
    *
-   * With a time limit, the clock ends at exactly that limit, also when the
-   * queue runs empty earlier. Events scheduled after the time limit stay in
-   * the queue, so calling Run() again continues the simulation where it
-   * stopped. Without a time limit, the clock ends at the time of the last
-   * executed event.
+   * The clock ends at until (or at the last event if unlimited). Later
+   * events stay queued, so a next Run() continues the simulation.
    *
    * @param until Maximum simulation time (-1.0 for unlimited)
    * @throws std::invalid_argument if until lies before the current time
