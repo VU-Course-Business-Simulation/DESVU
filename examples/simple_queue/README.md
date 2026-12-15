@@ -90,14 +90,6 @@ cd cmake-build-debug/examples/simple_queue
 
 Besides printing a report, the program writes `results.csv` to its working directory and prints the full path. It contains one row per replication and one column per statistic (`Mean Queue Length`, `Mean Waiting Time`).
 
-- **Excel**: open it via *Data > From Text/CSV* (with Dutch settings, double-clicking the file puts everything in one column).
-- **Python**:
-  ```python
-  import pandas as pd
-  results = pd.read_csv("results.csv")
-  print(results.describe())
-  ```
-
 ## Customization
 
 To modify the simulation:

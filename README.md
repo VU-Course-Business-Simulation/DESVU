@@ -180,7 +180,7 @@ std::ofstream file("results.csv");  // #include <fstream>
 stats.WriteCsv(file);
 ```
 
-Each statistic becomes a column (sorted by name) and each observation a row. Time-weighted statistics are not included. In Excel with Dutch settings, open the file via *Data > From Text/CSV* so commas are recognized as separators.
+Each statistic becomes a column (sorted by name) and each observation a row. Time-weighted statistics are not included.
 
 ---
 
