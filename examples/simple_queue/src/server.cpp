@@ -25,6 +25,7 @@ void Server::HandleServiceCompletion() {
   if (queue_.empty()) {
     // No one waiting - server becomes idle
     is_busy_ = false;
+    stats_.Update("Server Utilization", sim_.Now(), 0.0);
   } else {
     // Serve next customer in queue
     Customer next_customer = queue_.front();
