@@ -190,7 +190,7 @@ Discrete event simulation engine.
 - **Constructor**: `Simulator(bool log_events = false)` - When `log\_events = true` the DES log is printed.
 - **Method**: `double Now() const` - Get current simulation time
 - **Method**: `void Schedule(std::shared_ptr<Event> event)` - Schedule an event
-- **Method**: `void Run(double until = -1.0)` - Run the simulation up to and including time `until`; the clock then ends at `until`, also if the event queue runs empty earlier. Events after `until` stay queued, so calling `Run` again with a later `until` continues the simulation. Without `until`, it runs until the event queue is empty and the clock ends at the last event. Throws `std::invalid_argument` if `until` is earlier than `Now()`.
+- **Method**: `void Run(double until = -1.0)` - Run the simulation up to and including time `until` (or until no events are left if unlimited); the clock ends at `until` (or at the last event). Later events stay queued, so a next `Run` continues. Throws `std::invalid_argument` if `until` is earlier than `Now()`.
 
 ### `desvu::EventStats`
 Statistics for event-based observations (recorded at specific events).
