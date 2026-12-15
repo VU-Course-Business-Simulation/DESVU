@@ -37,7 +37,7 @@ simple_queue/
    - Manages the customer queue
    - Tracks server state (busy/idle)
    - Handles arrival logic via `HandleArrival()`
-   - Handles service completion logic via `ServiceCompleted()`
+   - Handles service completion logic via `HandleServiceCompletion()`
 
 4. **Events** (events.h/cpp)
    - **ArrivalEvent**: Schedules next arrival and delegates to Server
@@ -57,8 +57,8 @@ simple_queue/
 - **SimulationConfig**: Isolates parameters and randomness
 
 ### Dependency Injection
-- Server receives references to `SimulationConfig` and `StatsCollector`
-- Events receive pointers to Server and references to configuration
+- Server receives references to the `Simulator` and `SimulationConfig`, and owns its `StatsCollector`
+- Events receive a reference to the Server (and `ArrivalEvent` also to the configuration)
 - Enables easy testing and configuration changes
 
 ### Common Random Numbers
@@ -96,8 +96,15 @@ To modify the simulation:
 
 1. **Change parameters**: Edit values in `main.cpp` when creating `SimulationConfig`
 2. **Add new statistics**: Add calls to `stats.Add()` (event-based) or `stats.Update()` (time-weighted) in Server methods
-3. **Modify server logic**: Edit `Server::HandleArrival()` or `Server::ServiceCompleted()`
+3. **Modify server logic**: Edit `Server::HandleArrival()` or `Server::HandleServiceCompletion()`
 4. **Add new events**: Create new event classes in events.h/cpp
+
+## Things to Try
+
+1. **Little's Law**: check that the mean queue length equals the arrival rate times the mean waiting time (L = λW)
+2. **Heavy traffic**: set the arrival rate close to the service rate and watch how the confidence intervals widen
+3. **Warm-up period**: the system starts empty; find out how long it takes before the queue length settles
+4. **Utilization**: the server also records `Server Utilization`; print its average and compare it with ρ = λ/μ
 
 ## Learning Objectives
 
