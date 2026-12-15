@@ -10,13 +10,13 @@ A lightweight, educational discrete event simulation (DES) library designed for 
 
 ## Features
 
-- ✅ **Header-only** - Easy integration, just include and go
-- ✅ **Event-based simulation engine** - Schedule and execute events in chronological order
-- ✅ **Built-in statistics collection** - Event-based and time-weighted statistics
-- ✅ **Clear, documented API** - Designed specifically for learning
-- ✅ **Educational examples** - Complete simulations with explanation
-- ✅ **C++17** - Standard C++ only, no other dependencies
-- ✅ **Tested** - Unit tests with Catch2, run on Linux, Windows and macOS for every change
+- **Header-only** - Easy integration, just include and go
+- **Event-based simulation engine** - Schedule and execute events in chronological order
+- **Built-in statistics collection** - Event-based and time-weighted statistics
+- **Clear, documented API** - Designed specifically for learning
+- **Educational examples** - Complete simulations with explanation
+- **C++17** - Standard C++ only, no other dependencies
+- **Tested** - Unit tests with Catch2, run on Linux, Windows and macOS for every change
 
 ---
 
@@ -24,13 +24,12 @@ A lightweight, educational discrete event simulation (DES) library designed for 
 
 - [Quick Start](#quick-start)
 - [Core Concepts](#core-concepts)
-- [API Reference](#api-reference)
 - [Quick Reference](#quick-reference)
+- [API Reference](#api-reference)
 - [Project Structure](#project-structure)
 - [Installation](#installation)
 - [Building and Testing](#building-and-testing)
 - [Contributing](#contributing)
-- [Educational Use](#educational-use)
 - [Requirements](#requirements)
 - [License](#license)
 
@@ -191,6 +190,56 @@ Each statistic becomes a column (sorted by name) and each observation a row. Tim
 
 ---
 
+## Quick Reference
+
+### Common Patterns
+
+#### Scheduling Events
+```cpp
+// Schedule directly
+sim.Schedule(std::make_shared<MyEvent>(delay));
+
+// Keep the pointer if you may want to cancel the event later
+auto event = std::make_shared<MyEvent>(delay);
+sim.Schedule(event);
+event->Cancel();  // Its Action() will not be executed
+```
+
+#### Managing Queues
+```cpp
+std::queue<Customer> waiting_queue;
+
+waiting_queue.push(customer);    // Add
+Customer next = waiting_queue.front();
+waiting_queue.pop();              // Remove
+if (waiting_queue.empty()) { }   // Check
+std::size_t length = waiting_queue.size();
+```
+
+#### Random Number Generation
+```cpp
+std::mt19937 rng(42);  // Seed for reproducibility
+std::exponential_distribution<> exp_dist(rate);
+std::uniform_real_distribution<> unif_dist(min, max);
+std::normal_distribution<> norm_dist(mean, std_dev);
+
+double value = exp_dist(rng);
+```
+
+#### Statistics Collection Patterns
+```cpp
+// Queue length (time-weighted)
+stats.Update("Queue Length", sim.Now(), queue.size());
+
+// Server utilization (time-weighted)
+stats.Update("Utilization", sim.Now(), server_busy ? 1.0 : 0.0);
+
+// Waiting time (event-based)
+stats.Add("Waiting Time", sim.Now() - arrival_time);
+```
+
+---
+
 ## API Reference
 
 ### `desvu::Event`
@@ -250,56 +299,6 @@ Container for managing multiple statistics.
 - **Method**: `std::vector<std::string> EventNames() const` / `std::vector<std::string> TimeWeightedNames() const` - Get all names
 - **Method**: `std::string Report(double end_time) const` - Generate full report
 - **Method**: `void WriteCsv(std::ostream& out) const` - Write all event-based observations as CSV: one column per statistic (sorted by name), one observation per row
-
----
-
-## Quick Reference
-
-### Common Patterns
-
-#### Scheduling Events
-```cpp
-// Schedule directly
-sim.Schedule(std::make_shared<MyEvent>(delay));
-
-// Keep the pointer if you may want to cancel the event later
-auto event = std::make_shared<MyEvent>(delay);
-sim.Schedule(event);
-event->Cancel();  // Its Action() will not be executed
-```
-
-#### Managing Queues
-```cpp
-std::queue<Customer> waiting_queue;
-
-waiting_queue.push(customer);    // Add
-Customer next = waiting_queue.front();
-waiting_queue.pop();              // Remove
-if (waiting_queue.empty()) { }   // Check
-std::size_t length = waiting_queue.size();
-```
-
-#### Random Number Generation
-```cpp
-std::mt19937 rng(42);  // Seed for reproducibility
-std::exponential_distribution<> exp_dist(rate);
-std::uniform_real_distribution<> unif_dist(min, max);
-std::normal_distribution<> norm_dist(mean, std_dev);
-
-double value = exp_dist(rng);
-```
-
-#### Statistics Collection Patterns
-```cpp
-// Queue length (time-weighted)
-stats.Update("Queue Length", sim.Now(), queue.size());
-
-// Server utilization (time-weighted)
-stats.Update("Utilization", sim.Now(), server_busy ? 1.0 : 0.0);
-
-// Waiting time (event-based)
-stats.Add("Waiting Time", sim.Now() - arrival_time);
-```
 
 ---
 
@@ -478,17 +477,6 @@ TEST_CASE("Description", "[category]") {
 ```
 
 Examine existing tests in `tests/` for more examples.
-
----
-
-## Educational Use
-
-DESVU is written for the Business Simulation course at VU. The library is small enough to read in full: the headers show how events are ordered in a priority queue, how the clock advances and how statistics are collected. A good way to learn is to:
-
-1. Read the header files to see how the simulation works
-2. Run and change the [examples](examples/)
-3. Compare simulation results with theoretical values
-4. Build your own models
 
 ---
 
