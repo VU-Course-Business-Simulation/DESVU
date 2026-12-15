@@ -7,6 +7,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 using namespace desvu;
@@ -164,6 +165,21 @@ TEST_CASE("Simulator event at time limit runs once", "[simulator]") {
 
   sim.Run(20.0);
   REQUIRE(counter == 1);
+}
+
+// Test that a time limit before the current time is rejected
+TEST_CASE("Simulator rejects time limit in the past", "[simulator]") {
+  Simulator sim;
+  double exec_time = -1.0;
+  sim.Schedule(std::make_shared<TestEvent>(15.0, &exec_time));
+  sim.Run(10.0);
+
+  REQUIRE_THROWS_AS(sim.Run(5.0), std::invalid_argument);
+  REQUIRE(sim.Now() == 10.0);  // Clock not moved backwards
+
+  REQUIRE_NOTHROW(sim.Run(10.0));  // A limit equal to Now() is allowed
+  REQUIRE_NOTHROW(sim.Run());      // Unlimited is always allowed
+  REQUIRE(exec_time == 15.0);      // The pending event was not lost
 }
 
 // Test event cancellation

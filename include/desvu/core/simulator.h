@@ -5,6 +5,8 @@
 #include <iostream>
 #include <memory>
 #include <queue>
+#include <stdexcept>
+#include <string>
 #include <utility>
 
 #include "event.h"
@@ -106,8 +108,14 @@ class Simulator {
    * time of the last executed event.
    *
    * @param until Maximum simulation time (-1.0 for unlimited)
+   * @throws std::invalid_argument if until lies before the current time
    */
   void Run(double until = -1.0) {
+    if (until >= 0.0 && until < time)
+      throw std::invalid_argument(
+          "Simulator::Run: until (" + std::to_string(until) +
+          ") is earlier than the current time (" + std::to_string(time) + ")");
+
     while (!event_queue.empty()) {
       if (until >= 0.0 && event_queue.top().time > until) {
         time = until;
