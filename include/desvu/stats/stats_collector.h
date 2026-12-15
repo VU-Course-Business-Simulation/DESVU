@@ -1,6 +1,11 @@
 #pragma once
 
+#include <algorithm>
+#include <cstddef>
+#include <iomanip>
+#include <limits>
 #include <memory>
+#include <ostream>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -157,6 +162,60 @@ class StatsCollector {
     }
 
     return oss.str();
+  }
+
+  /**
+   * @brief Writes all event-based observations as CSV (comma-separated).
+   *
+   * One column per statistic, sorted by name, and one observation per row.
+   * Shorter columns are padded with empty cells. Values are written with
+   * full precision. Time-weighted statistics are not included.
+   *
+   * @param out Stream to write to, e.g. a std::ofstream
+   */
+  void WriteCsv(std::ostream& out) const {
+    std::vector<std::string> names = EventNames();
+    std::sort(names.begin(), names.end());
+
+    std::ostringstream csv;
+    csv << std::setprecision(std::numeric_limits<double>::max_digits10);
+
+    std::vector<const std::vector<double>*> columns;
+    std::size_t row_count = 0;
+    for (const std::string& name : names) {
+      const std::vector<double>& values = GetEvent(name)->Observations();
+      columns.push_back(&values);
+      row_count = std::max(row_count, values.size());
+      csv << (columns.size() > 1 ? "," : "") << CsvField(name);
+    }
+    if (!columns.empty()) csv << '\n';
+
+    for (std::size_t row = 0; row < row_count; ++row) {
+      for (std::size_t col = 0; col < columns.size(); ++col) {
+        if (col > 0) csv << ',';
+        if (row < columns[col]->size()) csv << (*columns[col])[row];
+      }
+      csv << '\n';
+    }
+
+    out << csv.str();
+  }
+
+ private:
+  /**
+   * @brief Quotes a CSV field if it contains a comma, quote or line break.
+   * @param text The field text
+   * @return The text, quoted with inner quotes doubled when needed
+   */
+  static std::string CsvField(const std::string& text) {
+    if (text.find_first_of(",\"\r\n") == std::string::npos) return text;
+
+    std::string quoted = "\"";
+    for (char c : text) {
+      if (c == '"') quoted += '"';
+      quoted += c;
+    }
+    return quoted + '"';
   }
 };
 

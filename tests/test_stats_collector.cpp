@@ -6,6 +6,8 @@
 #include <desvu/desvu.h>
 
 #include <catch2/catch_test_macros.hpp>
+#include <sstream>
+#include <string>
 
 using namespace desvu;
 
@@ -232,4 +234,70 @@ TEST_CASE("StatsCollector backward time error", "[stats_collector]") {
 
   const auto* queue = collector.GetTimeWeighted("Queue Length");
   REQUIRE(queue->Count() == 5);  // Constructor + 4 successful updates
+}
+
+// Writes the collector's CSV to a string
+static std::string CsvOf(const StatsCollector& collector) {
+  std::ostringstream out;
+  collector.WriteCsv(out);
+  return out.str();
+}
+
+// Test CSV with one column per statistic and one observation per row
+TEST_CASE("StatsCollector CSV columns and rows", "[stats_collector]") {
+  StatsCollector collector;
+  collector.Add("Waiting Time", 1.5);
+  collector.Add("Queue Length", 3.0);
+  collector.Add("Waiting Time", 2.5);
+  collector.Add("Queue Length", 4.0);
+
+  // Columns are sorted by name, so the order does not depend on hashing
+  REQUIRE(CsvOf(collector) ==
+          "Queue Length,Waiting Time\n"
+          "3,1.5\n"
+          "4,2.5\n");
+}
+
+// Test that shorter columns are padded with empty cells
+TEST_CASE("StatsCollector CSV uneven counts", "[stats_collector]") {
+  StatsCollector collector;
+  collector.Add("A", 1.0);
+  collector.Add("A", 2.0);
+  collector.Add("B", 3.0);
+
+  REQUIRE(CsvOf(collector) ==
+          "A,B\n"
+          "1,3\n"
+          "2,\n");
+}
+
+// Test that values keep full double precision
+TEST_CASE("StatsCollector CSV full precision", "[stats_collector]") {
+  StatsCollector collector;
+  const double value = 1.0 / 3.0;
+  collector.Add("X", value);
+
+  std::istringstream csv(CsvOf(collector));
+  std::string header, cell;
+  std::getline(csv, header);
+  std::getline(csv, cell);
+  REQUIRE(std::stod(cell) == value);  // Exact round trip
+}
+
+// Test that names with commas or quotes are quoted
+TEST_CASE("StatsCollector CSV quotes names", "[stats_collector]") {
+  StatsCollector collector;
+  collector.Add("Wait, queue \"1\"", 1.0);
+
+  REQUIRE(CsvOf(collector) ==
+          "\"Wait, queue \"\"1\"\"\"\n"
+          "1\n");
+}
+
+// Test that time-weighted statistics are not written and empty gives no CSV
+TEST_CASE("StatsCollector CSV only event-based", "[stats_collector]") {
+  StatsCollector collector;
+  collector.Add("Queue Length", 1.0, 2.0);
+
+  REQUIRE(CsvOf(collector).empty());
 }

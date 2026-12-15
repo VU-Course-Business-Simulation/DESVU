@@ -172,6 +172,16 @@ The `StatsCollector` automatically creates statistics on first use:
 - Calling `stats.Add("Waiting Time", 5.2);` creates (if needed) or reuses an `EventStats` named `"Waiting Time"` and records the new observation.
 - Calling `stats.Add("Queue Length", sim.Now(), 3);` creates (if needed) or reuses a `TimeWeightedStats` named `"Queue Length"` and updates it with the new time/value pair.
 
+#### Exporting to CSV
+Write all event-based observations to a CSV file, e.g. to analyze replications in Excel or Python:
+
+```cpp
+std::ofstream file("results.csv");  // #include <fstream>
+stats.WriteCsv(file);
+```
+
+Each statistic becomes a column (sorted by name) and each observation a row. Time-weighted statistics are not included. In Excel with Dutch settings, open the file via *Data > From Text/CSV* so commas are recognized as separators.
+
 ---
 
 ## API Reference
@@ -221,6 +231,7 @@ Container for managing multiple statistics.
 - **Method**: `const EventStats* GetEvent(const std::string& name) const` - Get event-based statistic
 - **Method**: `const TimeWeightedStats* GetTimeWeighted(const std::string& name) const`
 - **Method**: `std::string Report(double end_time) const` - Generate full report
+- **Method**: `void WriteCsv(std::ostream& out) const` - Write all event-based observations as CSV: one column per statistic (sorted by name), one observation per row
 
 ---
 
