@@ -52,7 +52,7 @@ class StatsCollector {
   }
 
   /**
-   * @brief Adds a time-weighted observation.
+   * @brief Updates a time-weighted statistic to a new value.
    *
    * Creates the statistic if it doesn't exist.
    *
@@ -60,12 +60,20 @@ class StatsCollector {
    * @param time The current simulation time
    * @param value The new value
    */
-  void Add(const std::string& name, double time, double value) {
+  void Update(const std::string& name, double time, double value) {
     auto it = time_weighted_stats_.find(name);
     if (it == time_weighted_stats_.end()) {
       time_weighted_stats_[name] = std::make_unique<TimeWeightedStats>(name);
     }
     time_weighted_stats_[name]->Update(time, value);
+  }
+
+  /**
+   * @brief Deprecated name of Update(name, time, value).
+   */
+  [[deprecated("Use Update(name, time, value) for time-weighted statistics")]]
+  void Add(const std::string& name, double time, double value) {
+    Update(name, time, value);
   }
 
   /**

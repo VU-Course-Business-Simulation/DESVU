@@ -9,12 +9,12 @@ void Server::HandleArrival(const Customer& customer) {
   if (is_busy_) {
     // Server is busy - join the queue
     queue_.push(customer);
-    stats_.Add("Queue Length", sim_.Now(),
-               static_cast<double>(queue_.size()));
+    stats_.Update("Queue Length", sim_.Now(),
+                  static_cast<double>(queue_.size()));
   } else {
     // Server is idle - start service immediately
     is_busy_ = true;
-    stats_.Add("Server Utilization", sim_.Now(), 1.0);
+    stats_.Update("Server Utilization", sim_.Now(), 1.0);
     stats_.Add("Waiting Time", 0.0);
 
     ScheduleServiceCompletion();
@@ -29,8 +29,8 @@ void Server::HandleServiceCompletion() {
     // Serve next customer in queue
     Customer next_customer = queue_.front();
     queue_.pop();
-    stats_.Add("Queue Length", sim_.Now(),
-               static_cast<double>(queue_.size()));
+    stats_.Update("Queue Length", sim_.Now(),
+                  static_cast<double>(queue_.size()));
 
     // Calculate and record waiting time
     double waiting_time = next_customer.WaitingTime(sim_.Now());

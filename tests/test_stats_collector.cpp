@@ -39,9 +39,9 @@ TEST_CASE("StatsCollector add time-weighted observations",
           "[stats_collector]") {
   StatsCollector collector;
 
-  collector.Add("Queue Length", 0.0, 0.0);
-  collector.Add("Queue Length", 2.0, 5.0);
-  collector.Add("Queue Length", 5.0, 3.0);
+  collector.Update("Queue Length", 0.0, 0.0);
+  collector.Update("Queue Length", 2.0, 5.0);
+  collector.Update("Queue Length", 5.0, 3.0);
 
   REQUIRE(collector.HasTimeWeighted("Queue Length"));
 
@@ -72,8 +72,8 @@ TEST_CASE("StatsCollector multiple statistics", "[stats_collector]") {
 
   collector.Add("Stat A", 1.0);
   collector.Add("Stat B", 2.0);
-  collector.Add("Stat C", 0.0, 5.0);
-  collector.Add("Stat D", 0.0, 10.0);
+  collector.Update("Stat C", 0.0, 5.0);
+  collector.Update("Stat D", 0.0, 10.0);
 
   REQUIRE(collector.HasEvent("Stat A"));
   REQUIRE(collector.HasEvent("Stat B"));
@@ -118,8 +118,8 @@ TEST_CASE("StatsCollector get event-based names", "[stats_collector]") {
 TEST_CASE("StatsCollector get time-weighted names", "[stats_collector]") {
   StatsCollector collector;
 
-  collector.Add("Queue Length", 0.0, 0.0);
-  collector.Add("Server Utilization", 0.0, 0.0);
+  collector.Update("Queue Length", 0.0, 0.0);
+  collector.Update("Server Utilization", 0.0, 0.0);
 
   auto names = collector.TimeWeightedNames();
   REQUIRE(names.size() == 2);
@@ -139,8 +139,8 @@ TEST_CASE("StatsCollector report generation", "[stats_collector]") {
 
   collector.Add("Waiting Time", 5.0);
   collector.Add("Waiting Time", 10.0);
-  collector.Add("Queue Length", 0.0, 0.0);
-  collector.Add("Queue Length", 5.0, 2.0);
+  collector.Update("Queue Length", 0.0, 0.0);
+  collector.Update("Queue Length", 5.0, 2.0);
 
   std::string report = collector.Report(10.0);
 
@@ -167,8 +167,8 @@ TEST_CASE("StatsCollector mixed statistics", "[stats_collector]") {
   collector.Add("Service Time", 3.0);
 
   // Add several time-weighted
-  collector.Add("Queue Length", 0.0, 0.0);
-  collector.Add("Server Busy", 0.0, 0.0);
+  collector.Update("Queue Length", 0.0, 0.0);
+  collector.Update("Server Busy", 0.0, 0.0);
 
   REQUIRE(collector.EventNames().size() == 2);
   REQUIRE(collector.TimeWeightedNames().size() == 2);
@@ -193,8 +193,8 @@ TEST_CASE("StatsCollector realistic simulation scenario", "[stats_collector]") {
   // Customer 2 arrives at time 4.0
   stats.Add("Interarrival Time", 2.5);
   stats.Add("Service Time", 2.0);
-  stats.Add("Queue Length", 4.0, 1);
-  stats.Add("Queue Length", 5.5, 0);
+  stats.Update("Queue Length", 4.0, 1);
+  stats.Update("Queue Length", 5.5, 0);
   stats.Add("Waiting Time", 1.5);  // Waits 1.0 time units
 
   // Verify statistics exist
@@ -219,18 +219,18 @@ TEST_CASE("StatsCollector realistic simulation scenario", "[stats_collector]") {
 TEST_CASE("StatsCollector backward time error", "[stats_collector]") {
   StatsCollector collector;
 
-  collector.Add("Queue Length", 0.0, 0);
-  collector.Add("Queue Length", 5.0, 3);
+  collector.Update("Queue Length", 0.0, 0);
+  collector.Update("Queue Length", 5.0, 3);
 
   // Trying to add at time 3.0 (before previous time 5.0) should throw
-  REQUIRE_THROWS_AS(collector.Add("Queue Length", 3.0, 2),
+  REQUIRE_THROWS_AS(collector.Update("Queue Length", 3.0, 2),
                     std::invalid_argument);
 
   // Adding at same time should work (time >= last_time)
-  collector.Add("Queue Length", 5.0, 4);
+  collector.Update("Queue Length", 5.0, 4);
 
   // Adding at later time should work
-  collector.Add("Queue Length", 7.0, 1);
+  collector.Update("Queue Length", 7.0, 1);
 
   const auto* queue = collector.GetTimeWeighted("Queue Length");
   REQUIRE(queue->Count() == 5);  // Constructor + 4 successful updates
@@ -297,7 +297,31 @@ TEST_CASE("StatsCollector CSV quotes names", "[stats_collector]") {
 // Test that time-weighted statistics are not written and empty gives no CSV
 TEST_CASE("StatsCollector CSV only event-based", "[stats_collector]") {
   StatsCollector collector;
-  collector.Add("Queue Length", 1.0, 2.0);
+  collector.Update("Queue Length", 1.0, 2.0);
 
   REQUIRE(CsvOf(collector).empty());
+}
+
+// Test that the deprecated three-argument Add still updates a time-weighted
+// statistic, like Update
+TEST_CASE("StatsCollector deprecated time-weighted Add", "[stats_collector]") {
+  StatsCollector collector;
+
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#elif defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
+  collector.Add("Queue Length", 5.0, 2.0);
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#elif defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+
+  REQUIRE(collector.HasTimeWeighted("Queue Length"));
+  REQUIRE_FALSE(collector.HasEvent("Queue Length"));
+  REQUIRE(collector.GetTimeWeighted("Queue Length")->Average(10.0) == 1.0);
 }

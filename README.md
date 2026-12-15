@@ -164,13 +164,13 @@ Manage multiple statistics with a unified interface:
 ```cpp
 desvu::StatsCollector stats;
 stats.Add("Waiting Time", 5.2);              // Event-based
-stats.Add("Queue Length", sim.Now(), 3);      // Time-weighted
+stats.Update("Queue Length", sim.Now(), 3);   // Time-weighted
 std::cout << stats.Report(sim.Now()) << "\n";
 ```
 
 The `StatsCollector` automatically creates statistics on first use:
 - Calling `stats.Add("Waiting Time", 5.2);` creates (if needed) or reuses an `EventStats` named `"Waiting Time"` and records the new observation.
-- Calling `stats.Add("Queue Length", sim.Now(), 3);` creates (if needed) or reuses a `TimeWeightedStats` named `"Queue Length"` and updates it with the new time/value pair.
+- Calling `stats.Update("Queue Length", sim.Now(), 3);` creates (if needed) or reuses a `TimeWeightedStats` named `"Queue Length"` and updates it with the new time/value pair.
 
 #### Exporting to CSV
 Write all event-based observations to a CSV file, e.g. to analyze replications in Excel or Python:
@@ -227,7 +227,7 @@ Statistics for time-weighted values (initialized with value 0 at time 0).
 Container for managing multiple statistics.
 
 - **Method**: `void Add(const std::string& name, double value)` - Add event-based observation
-- **Method**: `void Add(const std::string& name, double time, double value)` - Add time-weighted observation
+- **Method**: `void Update(const std::string& name, double time, double value)` - Update time-weighted statistic to a new value (the three-argument `Add` is a deprecated alias)
 - **Method**: `const EventStats* GetEvent(const std::string& name) const` - Get event-based statistic
 - **Method**: `const TimeWeightedStats* GetTimeWeighted(const std::string& name) const`
 - **Method**: `std::string Report(double end_time) const` - Generate full report
@@ -273,10 +273,10 @@ double value = exp_dist(rng);
 #### Statistics Collection Patterns
 ```cpp
 // Queue length (time-weighted)
-stats.Add("Queue Length", sim.Now(), queue.size());
+stats.Update("Queue Length", sim.Now(), queue.size());
 
 // Server utilization (time-weighted)
-stats.Add("Utilization", sim.Now(), server_busy ? 1.0 : 0.0);
+stats.Update("Utilization", sim.Now(), server_busy ? 1.0 : 0.0);
 
 // Waiting time (event-based)
 stats.Add("Waiting Time", sim.Now() - arrival_time);
