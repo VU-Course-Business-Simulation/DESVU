@@ -10,6 +10,8 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
+#include <vector>
 
 using namespace desvu;
 
@@ -313,4 +315,42 @@ TEST_CASE("StatsCollector get missing statistic message", "[stats_collector]") {
   REQUIRE_THROWS_WITH(collector.GetTimeWeighted("Queue"),
                       "StatsCollector::GetTimeWeighted: no time-weighted "
                       "statistic named 'Queue'");
+}
+
+// Test that a copy is independent of the original
+TEST_CASE("StatsCollector copy", "[stats_collector]") {
+  StatsCollector original;
+  original.Add("Waiting Time", 1.0);
+  original.Update("Queue Length", 0.0, 2.0);
+
+  StatsCollector copy = original;
+  copy.Add("Waiting Time", 3.0);
+
+  REQUIRE(copy.GetEvent("Waiting Time").Count() == 2);
+  REQUIRE(original.GetEvent("Waiting Time").Count() == 1);
+  REQUIRE(copy.GetTimeWeighted("Queue Length").LastValue() == 2.0);
+}
+
+// Test that a collector can be moved, e.g. into a container
+TEST_CASE("StatsCollector move", "[stats_collector]") {
+  StatsCollector stats;
+  stats.Add("Waiting Time", 4.0);
+
+  std::vector<StatsCollector> runs;
+  runs.push_back(std::move(stats));
+
+  REQUIRE(runs[0].GetEvent("Waiting Time").Average() == 4.0);
+}
+
+// Test that a reference stays valid when more statistics are added
+TEST_CASE("StatsCollector reference stays valid", "[stats_collector]") {
+  StatsCollector stats;
+  stats.Add("Waiting Time", 1.0);
+  const EventStats& waiting = stats.GetEvent("Waiting Time");
+
+  for (int i = 0; i < 1000; ++i) stats.Add("Stat " + std::to_string(i), 0.0);
+  stats.Add("Waiting Time", 3.0);
+
+  REQUIRE(&waiting == &stats.GetEvent("Waiting Time"));
+  REQUIRE(waiting.Count() == 2);
 }

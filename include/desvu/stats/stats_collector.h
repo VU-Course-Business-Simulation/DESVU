@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <iomanip>
 #include <limits>
-#include <memory>
 #include <ostream>
 #include <sstream>
 #include <stdexcept>
@@ -26,9 +25,10 @@ namespace desvu {
  */
 class StatsCollector {
  private:
-  std::unordered_map<std::string, std::unique_ptr<EventStats>> event_stats_;
-  std::unordered_map<std::string, std::unique_ptr<TimeWeightedStats>>
-      time_weighted_stats_;
+  // An unordered_map keeps references to its elements valid when it grows,
+  // so GetEvent and GetTimeWeighted can safely return references.
+  std::unordered_map<std::string, EventStats> event_stats_;
+  std::unordered_map<std::string, TimeWeightedStats> time_weighted_stats_;
 
  public:
   /**
@@ -45,11 +45,8 @@ class StatsCollector {
    * @param value The observed value
    */
   void Add(const std::string& name, double value) {
-    auto it = event_stats_.find(name);
-    if (it == event_stats_.end()) {
-      event_stats_[name] = std::make_unique<EventStats>(name);
-    }
-    event_stats_[name]->Add(value);
+    auto& stats = event_stats_.try_emplace(name, name).first->second;
+    stats.Add(value);
   }
 
   /**
@@ -62,11 +59,8 @@ class StatsCollector {
    * @param value The new value
    */
   void Update(const std::string& name, double time, double value) {
-    auto it = time_weighted_stats_.find(name);
-    if (it == time_weighted_stats_.end()) {
-      time_weighted_stats_[name] = std::make_unique<TimeWeightedStats>(name);
-    }
-    time_weighted_stats_[name]->Update(time, value);
+    auto& stats = time_weighted_stats_.try_emplace(name, name).first->second;
+    stats.Update(time, value);
   }
 
   /**
@@ -81,7 +75,7 @@ class StatsCollector {
       throw std::out_of_range(
           "StatsCollector::GetEvent: no event-based statistic named '" + name +
           "'");
-    return *it->second;
+    return it->second;
   }
 
 
@@ -97,7 +91,7 @@ class StatsCollector {
       throw std::out_of_range(
           "StatsCollector::GetTimeWeighted: no time-weighted statistic "
           "named '" + name + "'");
-    return *it->second;
+    return it->second;
   }
 
   /**
@@ -156,13 +150,13 @@ class StatsCollector {
     bool first = true;
     for (const auto& pair : event_stats_) {
       if (!first) oss << "\n\n";
-      oss << pair.second->Report();
+      oss << pair.second.Report();
       first = false;
     }
 
     for (const auto& pair : time_weighted_stats_) {
       if (!first) oss << "\n\n";
-      oss << pair.second->Report(end_time);
+      oss << pair.second.Report(end_time);
       first = false;
     }
 
