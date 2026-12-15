@@ -176,14 +176,15 @@ TEST_CASE("Simulator split run equals single run", "[simulator]") {
 // Test that an event at exactly the time limit runs once, not again later
 TEST_CASE("Simulator event at time limit runs once", "[simulator]") {
   Simulator sim;
-  int counter = 0;
-  sim.Schedule(std::make_shared<ChainEvent>(10.0, &counter, 1));
+  double exec_time = -1.0;
+  sim.Schedule(std::make_shared<TestEvent>(10.0, &exec_time));
 
   sim.Run(10.0);
-  REQUIRE(counter == 1);
+  REQUIRE(exec_time == 10.0);  // Runs at the limit itself
 
+  exec_time = -1.0;
   sim.Run(20.0);
-  REQUIRE(counter == 1);
+  REQUIRE(exec_time == -1.0);  // Not executed a second time
 }
 
 // Test that a time limit before the current time is rejected
