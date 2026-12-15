@@ -6,7 +6,9 @@
 #include <desvu/desvu.h>
 
 #include <catch2/catch_test_macros.hpp>
+#include <iostream>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <vector>
 
@@ -234,6 +236,25 @@ TEST_CASE("Event fields are readable", "[simulator]") {
 
   second->Cancel();
   REQUIRE(second->IsCancelled());
+}
+
+// With logging on, the simulator prints each event's time and ToString(),
+// which is "Event()" unless the event type overrides it
+TEST_CASE("Simulator logs events", "[simulator]") {
+  std::ostringstream log;
+  std::streambuf* original = std::cout.rdbuf(log.rdbuf());
+  const std::ios::fmtflags original_flags = std::cout.flags();
+  const std::streamsize original_precision = std::cout.precision();
+
+  Simulator sim(true);
+  double exec_time = -1.0;
+  sim.Schedule(std::make_shared<TestEvent>(4.0, &exec_time));
+  sim.Run();
+
+  std::cout.rdbuf(original);
+  std::cout.flags(original_flags);
+  std::cout.precision(original_precision);
+  REQUIRE(log.str() == "t=   4.0 | Event()\n");
 }
 
 // Test chained event scheduling
