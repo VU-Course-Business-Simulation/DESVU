@@ -469,7 +469,7 @@ Quick reference:
 
 ### Design Rule
 
-Use a `struct` with public members for plain data, and a `class` with private members for objects with behaviour. A type is plain data when every combination of field values is valid, such as a location, a customer or a set of parameters. A configuration that also holds random distributions built from its parameters is not: changing a rate afterwards would not change the distribution. Members are private when they must stay consistent with each other, or when only the class itself may change them, such as a queue and its busy flag, or the simulation clock. Other code changes that state through the class's functions and reads it through `const` getters. Objects that don't own what they use refer to it by reference; use a pointer only where a reference can't be used, such as when it may be null, may point to something else later, or is stored in a container. Use `std::shared_ptr` only for events, which both the simulator and your code hold.
+Make members public by default, and private only when a wrong write would silently break the simulation, such as the simulation clock, the statistics, or a queue and its busy flag. Other code changes that state through the class's functions and reads it through `const` getters. A configuration stays a public `struct`, but its parameters are `const`: its random distributions are built from them once, so changing a rate afterwards would silently have no effect. Objects that don't own what they use refer to it by reference; use a pointer only where a reference can't be used, such as when it may be null, may point to something else later, or is stored in a container. Use `std::shared_ptr` only for events, which both the simulator and your code hold.
 
 ### Testing
 

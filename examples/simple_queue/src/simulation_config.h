@@ -10,9 +10,9 @@
  */
 struct SimulationConfig {
   // Simulation parameters
-  double sim_time;  ///< Total simulation time
-  double arrival_rate;     ///< Customer arrival rate (λ)
-  double service_rate;     ///< Service rate (μ)
+  const double sim_time;  ///< Total simulation time
+  const double arrival_rate;     ///< Customer arrival rate (λ)
+  const double service_rate;     ///< Service rate (μ)
 
   // Random number generation per stream for Common Random Numbers
   std::mt19937 arrival_rng;  ///< RNG for arrivals
