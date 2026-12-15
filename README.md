@@ -205,7 +205,7 @@ Abstract base class for simulation events.
 ### `desvu::Simulator`
 Discrete event simulation engine.
 
-- **Constructor**: `Simulator(bool log_events = false)` - When `log\_events = true` the DES log is printed.
+- **Constructor**: `Simulator(bool log_events = false)` - When `log_events = true` the DES log is printed.
 - **Method**: `double Now() const` - Get current simulation time
 - **Method**: `void Schedule(std::shared_ptr<Event> event)` - Schedule an event
 - **Method**: `void Run(double until = -1.0)` - Run the simulation up to and including time `until` (or until no events are left if unlimited); the clock ends at `until` (or at the last event). Later events stay queued, so a next `Run` continues. Throws `std::invalid_argument` if `until` is earlier than `Now()`.
@@ -216,20 +216,25 @@ Statistics for event-based observations (recorded at specific events).
 - **Constructor**: `EventStats(const std::string& name)`
 - **Method**: `void Add(double value)` - Add observation
 - **Method**: `double Average() const` - Compute mean
-- **Method**: `double StandardDeviation() const` - Compute std dev
+- **Method**: `double StandardDeviation() const` - Compute sample standard deviation
 - **Method**: `double Min() const` / `double Max() const` - Get extremes
 - **Method**: `std::size_t Count() const` - Get number of observations
-- **Method**: `std::pair<double, double> ConfidenceInterval95() const` - Compute 95% confidence interval
+- **Method**: `std::pair<double, double> ConfidenceInterval95() const` - Compute 95% confidence interval; throws `std::invalid_argument` with fewer than 2 observations
+- **Method**: `const std::vector<double>& Observations() const` - Get all observations
+- **Method**: `const std::string& Name() const` - Get name
 - **Method**: `std::string Report() const` - Generate formatted report with `name`
 
 ### `desvu::TimeWeightedStats`
 Statistics for time-weighted values (initialized with value 0 at time 0).
 
 - **Constructor**: `TimeWeightedStats(const std::string& name)`
-- **Method**: `void Update(double time, double value)` - Update value at time
+- **Method**: `void Update(double time, double value)` - Update value at time; throws `std::invalid_argument` if `time` lies before the last update
 - **Method**: `std::size_t Count() const` - Number of `Update` calls
-- **Method**: `double Average(double end_time) const` - Compute time-weighted average
+- **Method**: `double Average(double end_time) const` - Compute time-weighted average up to `end_time`; throws `std::invalid_argument` if `end_time` lies before the last update
 - **Method**: `double Min() const` / `double Max() const` - Get extremes
+- **Method**: `double LastValue() const` / `double LastTime() const` - Get value and time of the last update
+- **Method**: `double Integral() const` - Get area under the curve up to the last update
+- **Method**: `const std::string& Name() const` - Get name
 - **Method**: `std::string Report(double end_time) const` - Generate formatted report with `name`
 
 ### `desvu::StatsCollector`
@@ -239,6 +244,8 @@ Container for managing multiple statistics.
 - **Method**: `void Update(const std::string& name, double time, double value)` - Update time-weighted statistic to a new value
 - **Method**: `const EventStats& GetEvent(const std::string& name) const` - Get event-based statistic; throws `std::out_of_range` if it does not exist
 - **Method**: `const TimeWeightedStats& GetTimeWeighted(const std::string& name) const` - Get time-weighted statistic; throws `std::out_of_range` if it does not exist
+- **Method**: `bool HasEvent(const std::string& name) const` / `bool HasTimeWeighted(const std::string& name) const` - Check whether a statistic exists
+- **Method**: `std::vector<std::string> EventNames() const` / `std::vector<std::string> TimeWeightedNames() const` - Get all names
 - **Method**: `std::string Report(double end_time) const` - Generate full report
 - **Method**: `void WriteCsv(std::ostream& out) const` - Write all event-based observations as CSV: one column per statistic (sorted by name), one observation per row
 
@@ -455,7 +462,7 @@ Contributions are welcome! This is an educational project, so clarity and docume
 - **Add comprehensive Doxygen comments**
 - **Include tests for new features** (use Catch2)
 - **Keep examples simple** and well-explained
-- **Update documentation**
+- **Update documentation**: when you add or change a public function, update its Doxygen comment and its line in the [API Reference](#api-reference). The API Reference is also handed out with the exam, so it must list every public function with its current signature.
 
 ### Development Workflow
 
