@@ -1,10 +1,10 @@
 #pragma once
 
 #include <algorithm>
-#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <iomanip>
+#include <iterator>
 #include <numeric>
 #include <sstream>
 #include <stdexcept>
@@ -117,39 +117,27 @@ class EventStats {
           "of '" + name_ + "'");
     }
 
-    double mean = Average();
-    double std_dev = StandardDeviation();
-    std::size_t n = observations_.size();
+    // Two-sided 95% critical values of Student's t-distribution, see
+    // https://en.wikipedia.org/wiki/Student%27s_t-distribution
+    static constexpr double kTValues[] = {
+        12.706, 4.303, 3.182, 2.776, 2.571,  // df = 1-5
+        2.447,  2.365, 2.306, 2.262, 2.228,  // df = 6-10
+        2.201,  2.179, 2.160, 2.145, 2.131,  // df = 11-15
+        2.120,  2.110, 2.101, 2.093, 2.086,  // df = 16-20
+        2.080,  2.074, 2.069, 2.064, 2.060,  // df = 21-25
+        2.056,  2.052, 2.048, 2.045          // df = 26-29
+    };
+    // Beyond the table, the normal distribution is close enough
+    constexpr double kNormalValue = 1.96;
 
-    // Compute standard error
-    double std_error = std_dev / std::sqrt(static_cast<double>(n));
+    const std::size_t n = observations_.size();
+    const std::size_t df = n - 1;
+    const double critical_value =
+        df <= std::size(kTValues) ? kTValues[df - 1] : kNormalValue;
 
-    double critical_value;
-
-    if (n > 30) {
-      // Use normal approximation for large samples
-      critical_value = 1.96;
-    } else {
-      // Use t-distribution critical values for small samples
-      // Approximate values for common sample sizes (95% CI, two-tailed)
-      static const double t_values[] = {
-          12.706, 4.303, 3.182, 2.776, 2.571,  // df = 1-5
-          2.447,  2.365, 2.306, 2.262, 2.228,  // df = 6-10
-          2.201,  2.179, 2.160, 2.145, 2.131,  // df = 11-15
-          2.120,  2.110, 2.101, 2.093, 2.086,  // df = 16-20
-          2.080,  2.074, 2.069, 2.064, 2.060,  // df = 21-25
-          2.056,  2.052, 2.048, 2.045          // df = 26-29
-      };  // See https://en.wikipedia.org/wiki/Student%27s_t-distribution
-
-      std::size_t df = n - 1;
-      // Assert df is in valid range for the table
-      assert(df > 0 && df <= 29);
-      critical_value = t_values[df - 1];
-    }
-
-    // Compute margin of error
-    double margin = critical_value * std_error;
-
+    const double std_error = StandardDeviation() / std::sqrt(n);
+    const double margin = critical_value * std_error;
+    const double mean = Average();
     return std::make_pair(mean - margin, mean + margin);
   }
 

@@ -32,11 +32,6 @@ class StatsCollector {
 
  public:
   /**
-   * @brief Default constructor.
-   */
-  StatsCollector() = default;
-
-  /**
    * @brief Adds an event-based observation.
    *
    * Creates the statistic if it doesn't exist.

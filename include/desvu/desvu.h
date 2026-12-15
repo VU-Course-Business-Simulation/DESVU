@@ -12,13 +12,15 @@
  *
  * Statistics collection:
  *   - EventStats: Statistics for event-based observations (e.g., waiting times)
- *   - TimeWeightedStats: Statistics for time-weighted values (e.g., queue
- * length)
+ *   - TimeWeightedStats: Statistics for time-weighted values
+ *     (e.g., queue length)
  *   - StatsCollector: Manages multiple statistics with a unified interface
  *
  * @example
  * @code
  * #include <desvu/desvu.h>
+ *
+ * #include <memory>
  *
  * class ArrivalEvent : public desvu::Event {
  *  public:
@@ -56,16 +58,15 @@
  * simulation concepts. The library provides:
  *
  * - **Event-driven simulation**: Schedule and execute events in chronological
- * order
+ *   order
  * - **Statistics collection**: Built-in tools for collecting and analyzing
- * simulation data
+ *   simulation data
  * - **Educational design**: Clear APIs and documentation for learning DES
- * concepts
+ *   concepts
  *
- * The library follows the three-phase simulation approach:
- * 1. Initialize: Set up initial events and state
- * 2. Advance time: Move to the next scheduled event
- * 3. Execute event: Perform the event's action, possibly scheduling new events
+ * The library uses the event-scheduling approach: after setting up the initial
+ * events, the simulator repeatedly advances the clock to the earliest
+ * scheduled event and executes its action, which may schedule new events.
  *
  * @see Simulator for the main simulation engine
  * @see Event for creating custom event types
