@@ -99,17 +99,23 @@ class Simulator {
    * Processes events in chronological order until the queue is empty
    * or the time limit is reached.
    *
+   * Events scheduled after the time limit stay in the queue, so calling
+   * Run() again continues the simulation where it stopped. If the run stops
+   * because the next event lies after the time limit, the clock is set to
+   * the time limit; if the queue runs empty first, the clock stays at the
+   * time of the last executed event.
+   *
    * @param until Maximum simulation time (-1.0 for unlimited)
    */
   void Run(double until = -1.0) {
     while (!event_queue.empty()) {
-      auto [event_time, id, event] = event_queue.top();
-      event_queue.pop();
-
-      if (until >= 0.0 && event_time > until) {
+      if (until >= 0.0 && event_queue.top().time > until) {
         time = until;
         return;
       }
+
+      auto [event_time, id, event] = event_queue.top();
+      event_queue.pop();
 
       if (event->cancelled) continue;
 

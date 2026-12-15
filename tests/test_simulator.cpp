@@ -39,6 +39,23 @@ class ChainEvent : public Event {
   }
 };
 
+// Event that records its execution time and reschedules itself after a fixed
+// interval, like an arrival process
+class RecurringEvent : public Event {
+ public:
+  std::vector<double>* execution_times;
+  double interval;
+
+  RecurringEvent(double delay, std::vector<double>* times, double interval)
+      : Event(delay), execution_times(times), interval(interval) {}
+
+  void Action(Simulator& sim) override {
+    execution_times->push_back(sim.Now());
+    sim.Schedule(
+        std::make_shared<RecurringEvent>(interval, execution_times, interval));
+  }
+};
+
 // Test basic simulator creation and time
 TEST_CASE("Simulator initial time", "[simulator]") {
   Simulator sim;
@@ -101,6 +118,52 @@ TEST_CASE("Simulator run with time limit", "[simulator]") {
   REQUIRE(exec_time1 == 5.0);
   REQUIRE(exec_time2 == -1.0);  // Not executed
   REQUIRE(sim.Now() == 10.0);
+}
+
+// Test that a later Run continues where the previous Run stopped
+TEST_CASE("Simulator continues over multiple runs", "[simulator]") {
+  Simulator sim;
+  std::vector<double> times;
+  sim.Schedule(std::make_shared<RecurringEvent>(4.0, &times, 4.0));
+
+  sim.Run(10.0);
+  REQUIRE(times == std::vector<double>{4.0, 8.0});
+  REQUIRE(sim.Now() == 10.0);
+
+  sim.Run(20.0);  // The event at t=12 must not have been lost
+  REQUIRE(times == std::vector<double>{4.0, 8.0, 12.0, 16.0, 20.0});
+  REQUIRE(sim.Now() == 20.0);
+}
+
+// Test that splitting a run gives the same events as a single run
+TEST_CASE("Simulator split run equals single run", "[simulator]") {
+  Simulator split_sim;
+  std::vector<double> split_times;
+  split_sim.Schedule(std::make_shared<RecurringEvent>(4.0, &split_times, 4.0));
+  split_sim.Run(10.0);
+  split_sim.Run(20.0);
+
+  Simulator single_sim;
+  std::vector<double> single_times;
+  single_sim.Schedule(
+      std::make_shared<RecurringEvent>(4.0, &single_times, 4.0));
+  single_sim.Run(20.0);
+
+  REQUIRE(split_times == single_times);
+  REQUIRE(split_sim.Now() == single_sim.Now());
+}
+
+// Test that an event at exactly the time limit runs once, not again later
+TEST_CASE("Simulator event at time limit runs once", "[simulator]") {
+  Simulator sim;
+  int counter = 0;
+  sim.Schedule(std::make_shared<ChainEvent>(10.0, &counter, 1));
+
+  sim.Run(10.0);
+  REQUIRE(counter == 1);
+
+  sim.Run(20.0);
+  REQUIRE(counter == 1);
 }
 
 // Test event cancellation
