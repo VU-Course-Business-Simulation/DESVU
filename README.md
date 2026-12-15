@@ -210,7 +210,7 @@ Statistics for event-based observations (recorded at specific events).
 - **Method**: `double Average() const` - Compute mean
 - **Method**: `double StandardDeviation() const` - Compute std dev
 - **Method**: `double Min() const` / `double Max() const` - Get extremes
-- **Method**: `size_t Count() const` - Get number of observations
+- **Method**: `std::size_t Count() const` - Get number of observations
 - **Method**: `std::pair<double, double> ConfidenceInterval95() const` - Compute 95% confidence interval
 - **Method**: `std::string Report() const` - Generate formatted report with `name`
 
@@ -219,6 +219,7 @@ Statistics for time-weighted values (initialized with value 0 at time 0).
 
 - **Constructor**: `TimeWeightedStats(const std::string& name)`
 - **Method**: `void Update(double time, double value)` - Update value at time
+- **Method**: `std::size_t Count() const` - Number of `Update` calls
 - **Method**: `double Average(double end_time) const` - Compute time-weighted average
 - **Method**: `double Min() const` / `double Max() const` - Get extremes
 - **Method**: `std::string Report(double end_time) const` - Generate formatted report with `name`

@@ -47,7 +47,7 @@ TEST_CASE("StatsCollector add time-weighted observations",
   REQUIRE(collector.HasTimeWeighted("Queue Length"));
 
   const TimeWeightedStats& stats = collector.GetTimeWeighted("Queue Length");
-  REQUIRE(stats.Count() == 4);  // Constructor + 3 updates
+  REQUIRE(stats.Count() == 3);
   REQUIRE(stats.LastValue() == 3.0);
 }
 
@@ -210,7 +210,7 @@ TEST_CASE("StatsCollector realistic simulation scenario", "[stats_collector]") {
   REQUIRE(waiting.Count() == 2);
 
   const auto& queue = stats.GetTimeWeighted("Queue Length");
-  REQUIRE(queue.Count() == 3);  // Constructor + 2 updates
+  REQUIRE(queue.Count() == 2);
 
   // Generate report
   std::string report = stats.Report(10.0);
@@ -235,7 +235,7 @@ TEST_CASE("StatsCollector backward time error", "[stats_collector]") {
   collector.Update("Queue Length", 7.0, 1);
 
   const auto& queue = collector.GetTimeWeighted("Queue Length");
-  REQUIRE(queue.Count() == 5);  // Constructor + 4 successful updates
+  REQUIRE(queue.Count() == 4);  // Only successful updates count
 }
 
 // Writes the collector's CSV to a string

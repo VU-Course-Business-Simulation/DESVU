@@ -15,7 +15,7 @@ using namespace desvu;
 TEST_CASE("TimeWeightedStats construction", "[time_weighted_stats]") {
   TimeWeightedStats stats("Test Stat");
   REQUIRE(stats.Name() == "Test Stat");
-  REQUIRE(stats.Count() == 1);  // Constructor counts as first update
+  REQUIRE(stats.Count() == 0);
   REQUIRE(stats.LastTime() == 0.0);
   REQUIRE(stats.LastValue() == 0.0);
 }
@@ -25,7 +25,7 @@ TEST_CASE("TimeWeightedStats single update", "[time_weighted_stats]") {
   TimeWeightedStats stats("Test");
   stats.Update(5.0, 10.0);
 
-  REQUIRE(stats.Count() == 2);
+  REQUIRE(stats.Count() == 1);
   REQUIRE(stats.LastTime() == 5.0);
   REQUIRE(stats.LastValue() == 10.0);
 

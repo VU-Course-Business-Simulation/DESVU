@@ -42,7 +42,7 @@ class TimeWeightedStats {
         integral_(0.0),
         min_(0.0),
         max_(0.0),
-        update_count_(1) {}
+        update_count_(0) {}
 
   /**
    * @brief Updates the statistic with a new value at the given time.
@@ -69,8 +69,8 @@ class TimeWeightedStats {
   }
 
   /**
-   * @brief Gets the number of updates.
-   * @return Number of times Update() was called
+   * @return Number of successful Update() calls (the initial value at time 0
+   * does not count)
    */
   std::size_t Count() const { return update_count_; }
 
