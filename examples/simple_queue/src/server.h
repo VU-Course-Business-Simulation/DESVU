@@ -2,6 +2,7 @@
 
 #include <desvu/desvu.h>
 
+#include <cstddef>
 #include <queue>
 
 #include "customer.h"
@@ -61,7 +62,7 @@ class Server {
    * @brief Returns the current queue length.
    * @return Number of customers waiting in queue
    */
-  size_t QueueLength() const { return queue_.size(); }
+  std::size_t QueueLength() const { return queue_.size(); }
 
   /**
    * @brief Checks if the server is busy.

@@ -7,7 +7,7 @@
 void ArrivalEvent::Action(desvu::Simulator& sim) {
   // Create new customer and delegate to server
   Customer new_customer(sim.Now());
-  server_->HandleArrival(new_customer);
+  server_.HandleArrival(new_customer);
 
   // Schedule next arrival
   double next_interarrival = config_.NextInterarrivalTime();
@@ -16,7 +16,6 @@ void ArrivalEvent::Action(desvu::Simulator& sim) {
   sim.Schedule(next_arrival);
 }
 
-void ServiceCompletionEvent::Action(desvu::Simulator& sim) {
-  // Delegate to server to handle service completion
-  server_->HandleServiceCompletion();
+void ServiceCompletionEvent::Action(desvu::Simulator& /*sim*/) {
+  server_.HandleServiceCompletion();
 }

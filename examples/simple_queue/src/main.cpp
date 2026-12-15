@@ -59,7 +59,7 @@ SimRunResults RunSimulation(SimulationConfig& config, bool verbose = false) {
   // Schedule first arrival
   double first_delay = config.NextInterarrivalTime();
   auto first_arrival =
-      std::make_shared<ArrivalEvent>(first_delay, &server, config);
+      std::make_shared<ArrivalEvent>(first_delay, server, config);
   sim.Schedule(first_arrival);
 
   // Run simulation

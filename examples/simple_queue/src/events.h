@@ -16,40 +16,40 @@
  */
 class ArrivalEvent : public desvu::Event {
  private:
-  Server* server_;            ///< Pointer to the server
+  Server& server_;            ///< Reference to the server
   SimulationConfig& config_;  ///< Reference to simulation configuration
 
  public:
   /**
    * @brief Constructs an arrival event.
    * @param delay Time until this event occurs
-   * @param server Pointer to the server
+   * @param server Reference to the server
    * @param config Reference to simulation configuration
    */
-  ArrivalEvent(double delay, Server* server, SimulationConfig& config)
+  ArrivalEvent(double delay, Server& server, SimulationConfig& config)
       : Event(delay), server_(server), config_(config) {}
 
   void Action(desvu::Simulator& sim) override;
   std::string ToString() const override { return "Arrival"; }
 };
+
 /**
  * @brief Service completion event.
  *
  * When a customer completes service:
- * 1. Increment departure counter
- * 2. Delegate to Server to handle service completion
+ * Delegate to Server to handle service completion.
  */
 class ServiceCompletionEvent : public desvu::Event {
  private:
-  Server* server_;  ///< Pointer to the server
+  Server& server_;  ///< Reference to the server
 
  public:
   /**
    * @brief Constructs a service completion event.
    * @param delay Time until this event occurs
-   * @param server Pointer to the server
+   * @param server Reference to the server
    */
-  ServiceCompletionEvent(double delay, Server* server)
+  ServiceCompletionEvent(double delay, Server& server)
       : Event(delay), server_(server) {}
 
   void Action(desvu::Simulator& sim) override;

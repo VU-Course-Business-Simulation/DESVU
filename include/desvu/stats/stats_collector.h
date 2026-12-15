@@ -179,20 +179,19 @@ class StatsCollector {
     std::ostringstream csv;
     csv << std::setprecision(std::numeric_limits<double>::max_digits10);
 
-    std::vector<const std::vector<double>*> columns;
     std::size_t row_count = 0;
-    for (const std::string& name : names) {
-      const std::vector<double>& values = GetEvent(name).Observations();
-      columns.push_back(&values);
-      row_count = std::max(row_count, values.size());
-      csv << (columns.size() > 1 ? "," : "") << CsvField(name);
+    for (std::size_t col = 0; col < names.size(); ++col) {
+      if (col > 0) csv << ',';
+      csv << CsvField(names[col]);
+      row_count = std::max(row_count, GetEvent(names[col]).Count());
     }
-    if (!columns.empty()) csv << '\n';
+    if (!names.empty()) csv << '\n';
 
     for (std::size_t row = 0; row < row_count; ++row) {
-      for (std::size_t col = 0; col < columns.size(); ++col) {
+      for (std::size_t col = 0; col < names.size(); ++col) {
         if (col > 0) csv << ',';
-        if (row < columns[col]->size()) csv << (*columns[col])[row];
+        const std::vector<double>& values = GetEvent(names[col]).Observations();
+        if (row < values.size()) csv << values[row];
       }
       csv << '\n';
     }

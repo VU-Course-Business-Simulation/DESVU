@@ -3,7 +3,7 @@
 #include "events.h"
 
 Server::Server(desvu::Simulator& sim, SimulationConfig& config)
-    : sim_(sim), config_(config), is_busy_(false), stats_() {}
+    : is_busy_(false), config_(config), sim_(sim) {}
 
 void Server::HandleArrival(const Customer& customer) {
   if (is_busy_) {
@@ -42,7 +42,7 @@ void Server::HandleServiceCompletion() {
 
 void Server::ScheduleServiceCompletion() {
   double service_time = config_.NextServiceTime();
-  auto completion = std::make_shared<ServiceCompletionEvent>(service_time, this);
+  auto completion = std::make_shared<ServiceCompletionEvent>(service_time, *this);
   sim_.Schedule(completion);
 }
 
