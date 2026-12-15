@@ -13,7 +13,7 @@ simple_queue/
     ├── simulation_config.h      # Configuration parameters and RNG management
     ├── customer.h              # Customer data structure
     ├── server.h                # Server class declaration
-    ├── Server.cpp              # Server class implementation
+    ├── server.cpp              # Server class implementation
     ├── events.h                # Event class declarations
     └── events.cpp              # Event class implementations
 ```

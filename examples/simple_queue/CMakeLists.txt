@@ -3,7 +3,7 @@
 add_executable(simple_queue
     src/main.cpp
     src/events.cpp
-    src/Server.cpp
+    src/server.cpp
 )
 
 target_include_directories(simple_queue PRIVATE
