@@ -1,5 +1,7 @@
 # DESVU - Discrete Event Simulation Library
 
+[![CI](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml/badge.svg)](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/VU-Course-Business-Simulation/DESVU/branch/main/graph/badge.svg)](https://codecov.io/gh/VU-Course-Business-Simulation/DESVU)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
 ![Header-Only](https://img.shields.io/badge/header--only-yes-green.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
