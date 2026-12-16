@@ -10,7 +10,7 @@ A lightweight, educational discrete event simulation (DES) library designed for 
 
 ## Features
 
-DESVU is header-only, so you include `<desvu/desvu.h>` and there is nothing to build or link. A simulator runs your events in order of time, and statistics classes record event-based observations (such as waiting times) and time-weighted values (such as queue lengths). It uses only standard C++17. The examples are complete simulations with explanations, and the unit tests run on Linux, Windows and macOS for every change.
+DESVU is header-only, so you include `<desvu/desvu.h>` and there is nothing to build or link. A simulator runs your events in order of time, and statistics classes record event-based observations (such as waiting times) and time-weighted values (such as queue lengths). It uses only standard C++17. The examples are complete simulations with explanations, and the unit tests run on Linux and Windows for every change.
 
 ---
 
@@ -481,7 +481,7 @@ Examine existing tests in `tests/` for more examples.
 - CMake 3.15 or later, for the tests and examples
 - Catch2, which CMake fetches automatically for the tests
 
-[CI](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml) tests every change with the current GCC (Linux), MSVC (Windows) and AppleClang (macOS).
+[CI](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml) tests every change with the current GCC (Linux) and MSVC (Windows).
 
 ---
 
