@@ -303,7 +303,7 @@ desvu/
 ├── CMakeLists.txt              # Root build configuration
 ├── README.md                   # This file
 ├── LICENSE                     # MIT License
-├── .github/workflows/ci.yml    # Tests and coverage on every push
+├── .github/workflows/ci.yml    # Tests, coverage and formatting on every push
 ├── include/
 │   └── desvu/
 │       ├── desvu.h            # Main header (includes all)
@@ -440,7 +440,7 @@ Contributions are welcome. DESVU is used for teaching, so clear code and documen
 3. Make your changes
 4. Write tests and ensure they pass: `ctest --test-dir build`
 5. Update documentation
-6. Submit a pull request; CI runs the tests and checks coverage
+6. Submit a pull request; CI runs the tests, checks coverage and checks the formatting
 
 ### Code Style
 
@@ -451,6 +451,12 @@ Quick reference:
 - Classes and functions: `PascalCase`
 - Variables: `snake_case`, private members with a trailing underscore (`queue_`)
 - Constants: `kPascalCase`
+
+The `.clang-format` file holds the layout rules. Format your changes with clang-format 23.1.5 (`pipx install clang-format==23.1.5`), because CI rejects code that differs from it, and other versions differ in details:
+
+```bash
+git ls-files '*.cpp' '*.h' '*.hpp' | xargs clang-format -i --style=file
+```
 
 ### Design Rule
 

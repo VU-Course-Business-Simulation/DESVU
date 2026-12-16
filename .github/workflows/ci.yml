@@ -24,6 +24,22 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build --build-config Release --output-on-failure
 
+  format:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # A fixed version, because clang-format versions differ in details
+      - name: Install clang-format
+        run: pipx install clang-format==23.1.5
+
+      # Only checks; fails if a file differs from .clang-format
+      - name: Check formatting
+        run: >
+          git ls-files '*.cpp' '*.h' '*.hpp'
+          | xargs clang-format --dry-run --Werror --style=file
+
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
