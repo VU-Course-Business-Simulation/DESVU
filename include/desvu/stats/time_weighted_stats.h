@@ -54,8 +54,10 @@ class TimeWeightedStats {
    */
   void Update(double time, double value) {
     if (time < last_time_) {
-      throw std::invalid_argument("TimeWeightedStats::Update: time lies before "
-                                  "the last update of '" + name_ + "'");
+      throw std::invalid_argument(
+          "TimeWeightedStats::Update: time lies before "
+          "the last update of '" +
+          name_ + "'");
     }
 
     double duration = time - last_time_;
@@ -85,8 +87,10 @@ class TimeWeightedStats {
    */
   double Average(double end_time) const {
     if (end_time < last_time_) {
-      throw std::invalid_argument("TimeWeightedStats::Average: end_time lies "
-                                  "before the last update of '" + name_ + "'");
+      throw std::invalid_argument(
+          "TimeWeightedStats::Average: end_time lies "
+          "before the last update of '" +
+          name_ + "'");
     }
     if (end_time <= 0.0) return 0.0;
     double total_integral = integral_ + last_value_ * (end_time - last_time_);

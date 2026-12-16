@@ -19,12 +19,12 @@
  */
 class Server {
  private:
-  std::deque<Customer> queue_;      ///< FIFO queue of waiting customers
-  bool is_busy_;                    ///< Whether server is currently serving
-  std::size_t next_customer_id_;    ///< Number for the next customer
-  SimulationConfig& config_;        ///< Reference to simulation config.
-  desvu::Simulator& sim_;           ///< Reference to simulator
-  desvu::StatsCollector stats_;     ///< Statistics collector
+  std::deque<Customer> queue_;    ///< FIFO queue of waiting customers
+  bool is_busy_;                  ///< Whether server is currently serving
+  std::size_t next_customer_id_;  ///< Number for the next customer
+  SimulationConfig& config_;      ///< Reference to simulation config.
+  desvu::Simulator& sim_;         ///< Reference to simulator
+  desvu::StatsCollector stats_;   ///< Statistics collector
 
  public:
   /**

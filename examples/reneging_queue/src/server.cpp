@@ -64,8 +64,7 @@ void Server::HandleAbandonment(std::size_t customer_id) {
                            std::to_string(customer_id) + " is not waiting");
   }
   queue_.erase(position);
-  stats_.Update("Queue Length", sim_.Now(),
-                static_cast<double>(queue_.size()));
+  stats_.Update("Queue Length", sim_.Now(), static_cast<double>(queue_.size()));
   stats_.Add("Abandoned", 1.0);
 }
 

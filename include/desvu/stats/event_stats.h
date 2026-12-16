@@ -114,7 +114,8 @@ class EventStats {
     if (observations_.size() < 2) {
       throw std::invalid_argument(
           "EventStats::ConfidenceInterval95: needs at least 2 observations "
-          "of '" + name_ + "'");
+          "of '" +
+          name_ + "'");
     }
 
     // Two-sided 95% critical values of Student's t-distribution, see

@@ -43,7 +43,7 @@ void Server::HandleServiceCompletion() {
 
 void Server::ScheduleServiceCompletion() {
   double service_time = config_.NextServiceTime();
-  auto completion = std::make_shared<ServiceCompletionEvent>(service_time, *this);
+  auto completion =
+      std::make_shared<ServiceCompletionEvent>(service_time, *this);
   sim_.Schedule(completion);
 }
-

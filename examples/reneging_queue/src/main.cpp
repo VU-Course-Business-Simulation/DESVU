@@ -118,7 +118,6 @@ void PrintTheoreticalResults(double arrival_rate, double service_rate,
 }
 
 int main() {
-
   // Create simulation configuration
   SimulationConfig config(10000.0,  // sim_time
                           0.8,      // arrival_rate
@@ -131,7 +130,6 @@ int main() {
   desvu::StatsCollector stats;
   const int num_runs = 100;
   for (int i = 0; i < num_runs; ++i) {
-
     // Run simulation with config with new seed i
     SimulationConfig run_config(config.sim_time, config.arrival_rate,
                                 config.service_rate, config.patience_rate, i);

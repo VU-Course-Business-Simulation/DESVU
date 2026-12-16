@@ -25,8 +25,7 @@ class Event {
    * @brief Constructs an event with the specified delay.
    * @param delay Time delay from scheduling to execution
    */
-  explicit Event(double delay)
-      : delay_(delay), time_(0.0), cancelled_(false) {}
+  explicit Event(double delay) : delay_(delay), time_(0.0), cancelled_(false) {}
 
   virtual ~Event() = default;
 

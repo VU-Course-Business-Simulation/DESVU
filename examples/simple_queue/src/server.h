@@ -18,11 +18,11 @@
  */
 class Server {
  private:
-  std::queue<Customer> queue_;        ///< FIFO queue of waiting customers
-  bool is_busy_;                      ///< Whether server is currently serving
-  SimulationConfig& config_;          ///< Reference to simulation config.
-  desvu::Simulator& sim_;             ///< Reference to simulator
-  desvu::StatsCollector stats_;       ///< Statistics collector
+  std::queue<Customer> queue_;   ///< FIFO queue of waiting customers
+  bool is_busy_;                 ///< Whether server is currently serving
+  SimulationConfig& config_;     ///< Reference to simulation config.
+  desvu::Simulator& sim_;        ///< Reference to simulator
+  desvu::StatsCollector stats_;  ///< Statistics collector
 
  public:
   /**

@@ -93,11 +93,10 @@ void PrintTheoreticalResults(double arrival_rate, double service_rate) {
   std::cout << "\n\nTheoretical Values (M/M/1):\n";
   std::cout << std::fixed << std::setprecision(4);
   std::cout << "  Mean queue length: " << theory_mean_queue << "\n";
-  std::cout << "  Mean waiting time: " << theory_mean_wait  << "\n";
+  std::cout << "  Mean waiting time: " << theory_mean_wait << "\n";
 }
 
 int main() {
-
   // Create simulation configuration
   SimulationConfig config(10000.0,  // sim_time
                           0.8,      // arrival_rate
@@ -109,7 +108,6 @@ int main() {
   desvu::StatsCollector stats;
   const int num_runs = 100;
   for (int i = 0; i < num_runs; ++i) {
-
     // Run simulation with config with new seed i
     SimulationConfig run_config(config.sim_time, config.arrival_rate,
                                 config.service_rate, i);

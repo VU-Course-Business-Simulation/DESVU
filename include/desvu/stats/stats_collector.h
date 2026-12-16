@@ -73,7 +73,6 @@ class StatsCollector {
     return it->second;
   }
 
-
   /**
    * @brief Gets a time-weighted statistic by name.
    * @param name The name of the statistic
@@ -85,7 +84,8 @@ class StatsCollector {
     if (it == time_weighted_stats_.end())
       throw std::out_of_range(
           "StatsCollector::GetTimeWeighted: no time-weighted statistic "
-          "named '" + name + "'");
+          "named '" +
+          name + "'");
     return it->second;
   }
 
