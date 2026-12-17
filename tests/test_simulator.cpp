@@ -11,6 +11,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace desvu;
@@ -58,6 +59,21 @@ class RecurringEvent : public Event {
     sim.Schedule(
         std::make_shared<RecurringEvent>(interval, execution_times, interval));
   }
+};
+
+// Event with a name, which records the order in which events execute
+class NamedEvent : public Event {
+ public:
+  std::string name;
+  std::vector<std::string>* executed;
+
+  NamedEvent(double delay, std::string event_name,
+             std::vector<std::string>* executed_names)
+      : Event(delay), name(std::move(event_name)), executed(executed_names) {}
+
+  void Action(Simulator& /*sim*/) override { executed->push_back(name); }
+
+  std::string ToString() const override { return name; }
 };
 
 // Test basic simulator creation and time
@@ -324,4 +340,113 @@ TEST_CASE("Simulator run until empty", "[simulator]") {
 
   REQUIRE(exec_time == 100.0);
   REQUIRE(sim.Now() == 100.0);
+}
+
+// Event list printing
+
+TEST_CASE("PrintEventList of an empty event list", "[simulator]") {
+  Simulator sim;
+  std::ostringstream out;
+  sim.PrintEventList(out);
+
+  REQUIRE(out.str() ==
+          "Event list at t=0.00:\n"
+          "  (empty)\n");
+}
+
+// Printed in execution order: by time, and by scheduling order for equal
+// times
+TEST_CASE("PrintEventList prints events in execution order", "[simulator]") {
+  Simulator sim;
+  std::vector<std::string> executed;
+  sim.Schedule(std::make_shared<NamedEvent>(3.0, "B", &executed));
+  sim.Schedule(std::make_shared<NamedEvent>(1.25, "A", &executed));
+  sim.Schedule(std::make_shared<NamedEvent>(3.0, "C", &executed));
+
+  std::ostringstream out;
+  sim.PrintEventList(out);
+
+  REQUIRE(out.str() ==
+          "Event list at t=0.00:\n"
+          "  t=   1.25 | A\n"
+          "  t=   3.00 | B\n"
+          "  t=   3.00 | C\n");
+}
+
+// A cancelled event stays in the event list until its time, so it is printed
+// with a mark
+TEST_CASE("PrintEventList marks cancelled events", "[simulator]") {
+  Simulator sim;
+  std::vector<std::string> executed;
+  auto end = std::make_shared<NamedEvent>(5.0, "End", &executed);
+  sim.Schedule(std::make_shared<NamedEvent>(2.0, "A", &executed));
+  sim.Schedule(end);
+  end->Cancel();
+
+  std::ostringstream out;
+  sim.PrintEventList(out);
+
+  REQUIRE(out.str() ==
+          "Event list at t=0.00:\n"
+          "  t=   2.00 | A\n"
+          "  t=   5.00 | End (cancelled)\n");
+}
+
+// After Run(until), the list shows the current time and the events still
+// waiting, in time_decimals decimals
+TEST_CASE("PrintEventList after a run with a time limit", "[simulator]") {
+  Simulator sim;
+  sim.time_decimals = 1;
+  std::vector<std::string> executed;
+  sim.Schedule(std::make_shared<NamedEvent>(1.0, "A", &executed));
+  sim.Schedule(std::make_shared<NamedEvent>(4.0, "B", &executed));
+  sim.Run(2.5);
+
+  std::ostringstream out;
+  sim.PrintEventList(out);
+
+  REQUIRE(out.str() ==
+          "Event list at t=2.5:\n"
+          "  t=   4.0 | B\n");
+}
+
+// Printing works on a copy: the simulation runs the same afterwards
+TEST_CASE("PrintEventList leaves the event list unchanged", "[simulator]") {
+  Simulator sim;
+  std::vector<std::string> executed;
+  auto cancelled = std::make_shared<NamedEvent>(2.0, "X", &executed);
+  sim.Schedule(std::make_shared<NamedEvent>(3.0, "B", &executed));
+  sim.Schedule(cancelled);
+  sim.Schedule(std::make_shared<NamedEvent>(1.0, "A", &executed));
+  sim.Schedule(std::make_shared<NamedEvent>(3.0, "C", &executed));
+  cancelled->Cancel();
+
+  std::ostringstream first;
+  std::ostringstream second;
+  sim.PrintEventList(first);
+  sim.PrintEventList(second);
+  REQUIRE(first.str() == second.str());
+
+  sim.Run();
+  REQUIRE(executed == std::vector<std::string>{"A", "B", "C"});
+  REQUIRE(sim.Now() == 3.0);
+}
+
+// Without a stream argument, PrintEventList prints to std::cout and leaves
+// its format unchanged
+TEST_CASE("PrintEventList prints to std::cout by default", "[simulator]") {
+  const std::ios::fmtflags flags_before = std::cout.flags();
+  const std::streamsize precision_before = std::cout.precision();
+  Simulator sim;
+
+  std::ostringstream output;
+  std::streambuf* original = std::cout.rdbuf(output.rdbuf());
+  sim.PrintEventList();
+  std::cout.rdbuf(original);
+
+  REQUIRE(output.str() ==
+          "Event list at t=0.00:\n"
+          "  (empty)\n");
+  REQUIRE(std::cout.flags() == flags_before);
+  REQUIRE(std::cout.precision() == precision_before);
 }

@@ -97,6 +97,7 @@ The simulator manages time and executes events in chronological order:
 - `sim.Now()` - Get current simulation time
 - `sim.Schedule(event)` - Schedule an event for future execution
 - `sim.Run(until)` - Run the simulation up to time `until` (or until no events are left)
+- `sim.PrintEventList()` - Print the events that are waiting to be executed
 
 ### Logging a discrete event simulation
 
@@ -130,6 +131,26 @@ t=   5.00 | This is PrintEvent!
 ```
 
 Times are printed with 2 decimals. Set `time_decimals` to change that, for example `sim.time_decimals = 3;` before `sim.Run()`. The log does not change the format of your own output to `std::cout`.
+
+The log shows the events that have run. To see the events that are still waiting, call `PrintEventList()`. It prints the event list in the order the events will run, and marks cancelled events, which stay in the list until their time. You can call it at any moment, for example before `Run()`, between two `Run(until)` calls, or inside an event's `Action()`. With `PrintEvent` from above:
+
+```cpp
+desvu::Simulator sim;
+sim.Schedule(std::make_shared<PrintEvent>(5.0));
+auto late = std::make_shared<PrintEvent>(12.5);
+sim.Schedule(late);
+sim.Schedule(std::make_shared<PrintEvent>(20.0));
+late->Cancel();
+sim.Run(10.0);
+sim.PrintEventList();
+```
+
+**Output:**
+```
+Event list at t=10.00:
+  t=  12.50 | This is PrintEvent! (cancelled)
+  t=  20.00 | This is PrintEvent!
+```
 
 ### Statistics
 
@@ -247,16 +268,17 @@ Abstract base class for simulation events.
 - **Method**: `double Delay() const` - Delay from scheduling to execution
 - **Method**: `double Time() const` - Absolute execution time, set by `Simulator::Schedule` (0 before that)
 - **Method**: `bool IsCancelled() const` - Whether `Cancel()` was called
-- **Virtual method**: `std::string ToString() const` - Returns a textual description of the event; override this in your own event types to provide meaningful log messages, which are printed when the `Simulator` is constructed with `log_events = true`.
+- **Virtual method**: `std::string ToString() const` - Returns a textual description of the event; override this in your own event types to provide meaningful log messages, which are printed when the `Simulator` is constructed with `log_events = true` and by `Simulator::PrintEventList`.
 
 ### `desvu::Simulator`
 Discrete event simulation engine.
 
 - **Constructor**: `Simulator(bool log_events = false)` - When `log_events = true` the DES log is printed.
-- **Member**: `int time_decimals = 2` - Number of decimals of the times in the DES log.
+- **Member**: `int time_decimals = 2` - Number of decimals of the times in the DES log and in `PrintEventList`.
 - **Method**: `double Now() const` - Get current simulation time
 - **Method**: `void Schedule(std::shared_ptr<Event> event)` - Schedule an event
 - **Method**: `void Run(double until = -1.0)` - Run the simulation up to and including time `until` (or until no events are left if unlimited); the clock ends at `until` (or at the last event). Later events stay queued, so a next `Run` continues. Throws `std::invalid_argument` if `until` is earlier than `Now()`.
+- **Method**: `void PrintEventList(std::ostream& out = std::cout) const` - Print the events waiting to be executed, in execution order; cancelled events are marked. The simulation is not changed.
 
 ### `desvu::EventStats`
 Statistics for event-based observations (recorded at specific events).

@@ -60,8 +60,17 @@ class Simulator {
     return time_decimals > 0 ? 4 + 1 + time_decimals : 4;
   }
 
+  /// Formats an event as "t=<time> | <ToString()>", used by the event log and
+  /// PrintEventList. A separate stream keeps std::cout's format unchanged.
+  std::string EventLine(double time, const Event& event) const {
+    std::ostringstream line;
+    line << std::fixed << std::setprecision(time_decimals)
+         << "t=" << std::setw(TimeWidth()) << time << " | " << event.ToString();
+    return line.str();
+  }
+
  public:
-  /// Number of decimals of the times in the event log
+  /// Number of decimals of the times in the event log and PrintEventList
   int time_decimals = 2;
 
   /**
@@ -116,19 +125,39 @@ class Simulator {
 
       time_ = event_time;
 
-      if (log_events_) {
-        // Formatted in a separate stream, so std::cout's format is unchanged
-        std::ostringstream line;
-        line << std::fixed << std::setprecision(time_decimals)
-             << "t=" << std::setw(TimeWidth()) << time_ << " | "
-             << event->ToString() << "\n";
-        std::cout << line.str();
-      }
+      if (log_events_) std::cout << EventLine(time_, *event) << "\n";
 
       event->Action(*this);
     }
 
     if (has_time_limit) time_ = until;
+  }
+
+  /**
+   * @brief Prints all events in the event list, in the order they will be
+   * executed: by time, and in order of scheduling for equal times.
+   *
+   * Cancelled events are still in the list until their time comes, so they
+   * are printed as well, marked with "(cancelled)". The event list itself
+   * is not changed.
+   *
+   * @param out Stream to print to
+   */
+  void PrintEventList(std::ostream& out = std::cout) const {
+    std::ostringstream text;
+    text << std::fixed << std::setprecision(time_decimals)
+         << "Event list at t=" << time_ << ":\n";
+    if (event_queue_.empty()) text << "  (empty)\n";
+
+    auto queue = event_queue_;  // A copy, so the simulation is not changed
+    while (!queue.empty()) {
+      const auto& [time, id, event] = queue.top();
+      text << "  " << EventLine(time, *event);
+      if (event->IsCancelled()) text << " (cancelled)";
+      text << "\n";
+      queue.pop();
+    }
+    out << text.str();
   }
 };
 
