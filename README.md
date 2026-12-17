@@ -278,7 +278,7 @@ Discrete event simulation engine.
 - **Method**: `double Now() const` - Get current simulation time
 - **Method**: `void Schedule(std::shared_ptr<Event> event)` - Schedule an event
 - **Method**: `void Run(double until = -1.0)` - Run the simulation up to and including time `until` (or until no events are left if unlimited); the clock ends at `until` (or at the last event). Later events stay queued, so a next `Run` continues. Throws `std::invalid_argument` if `until` is earlier than `Now()`.
-- **Method**: `void PrintEventList(std::ostream& out = std::cout) const` - Print the events waiting to be executed, in execution order; cancelled events are marked. The simulation is not changed.
+- **Method**: `void PrintEventList(std::ostream& out = std::cout) const` - Print the events waiting to be executed, in execution order; cancelled events are marked and times are padded to the longest one. The simulation is not changed.
 
 ### `desvu::EventStats`
 Statistics for event-based observations (recorded at specific events).

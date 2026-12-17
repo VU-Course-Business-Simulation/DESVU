@@ -342,8 +342,7 @@ TEST_CASE("Simulator run until empty", "[simulator]") {
   REQUIRE(sim.Now() == 100.0);
 }
 
-// Event list printing
-
+// An empty event list gets a line of its own
 TEST_CASE("PrintEventList of an empty event list", "[simulator]") {
   Simulator sim;
   std::ostringstream out;
@@ -378,8 +377,8 @@ TEST_CASE("PrintEventList prints events in execution order", "[simulator]") {
 TEST_CASE("PrintEventList marks cancelled events", "[simulator]") {
   Simulator sim;
   std::vector<std::string> executed;
-  auto end = std::make_shared<NamedEvent>(5.0, "End", &executed);
   sim.Schedule(std::make_shared<NamedEvent>(2.0, "A", &executed));
+  auto end = std::make_shared<NamedEvent>(5.0, "End", &executed);
   sim.Schedule(end);
   end->Cancel();
 
@@ -393,10 +392,9 @@ TEST_CASE("PrintEventList marks cancelled events", "[simulator]") {
 }
 
 // After Run(until), the list shows the current time and the events still
-// waiting, in time_decimals decimals
+// waiting
 TEST_CASE("PrintEventList after a run with a time limit", "[simulator]") {
   Simulator sim;
-  sim.time_decimals = 1;
   std::vector<std::string> executed;
   sim.Schedule(std::make_shared<NamedEvent>(1.0, "A", &executed));
   sim.Schedule(std::make_shared<NamedEvent>(4.0, "B", &executed));
@@ -406,20 +404,61 @@ TEST_CASE("PrintEventList after a run with a time limit", "[simulator]") {
   sim.PrintEventList(out);
 
   REQUIRE(out.str() ==
-          "Event list at t=2.5:\n"
-          "  t=   4.0 | B\n");
+          "Event list at t=2.50:\n"
+          "  t=   4.00 | B\n");
 }
 
-// Printing works on a copy: the simulation runs the same afterwards
+// The list uses time_decimals, like the event log
+TEST_CASE("PrintEventList prints times with time_decimals", "[simulator]") {
+  Simulator sim;
+  std::vector<std::string> executed;
+  sim.Schedule(std::make_shared<NamedEvent>(1.0624, "A", &executed));
+  std::ostringstream out;
+
+  SECTION("three decimals") {
+    sim.time_decimals = 3;
+    sim.PrintEventList(out);
+    REQUIRE(out.str() ==
+            "Event list at t=0.000:\n"
+            "  t=   1.062 | A\n");
+  }
+
+  SECTION("no decimals") {
+    sim.time_decimals = 0;
+    sim.PrintEventList(out);
+    REQUIRE(out.str() ==
+            "Event list at t=0:\n"
+            "  t=   1 | A\n");
+  }
+}
+
+// Times of 10000 and more do not fit the usual width, so every time is padded
+// to the longest one
+TEST_CASE("PrintEventList lines up large times", "[simulator]") {
+  Simulator sim;
+  std::vector<std::string> executed;
+  sim.Schedule(std::make_shared<NamedEvent>(2.0, "A", &executed));
+  sim.Schedule(std::make_shared<NamedEvent>(123456.0, "B", &executed));
+
+  std::ostringstream out;
+  sim.PrintEventList(out);
+
+  REQUIRE(out.str() ==
+          "Event list at t=0.00:\n"
+          "  t=     2.00 | A\n"
+          "  t=123456.00 | B\n");
+}
+
+// Printing works on a copy: the events, including a cancelled one, are still
+// there afterwards and run as before
 TEST_CASE("PrintEventList leaves the event list unchanged", "[simulator]") {
   Simulator sim;
   std::vector<std::string> executed;
-  auto cancelled = std::make_shared<NamedEvent>(2.0, "X", &executed);
-  sim.Schedule(std::make_shared<NamedEvent>(3.0, "B", &executed));
-  sim.Schedule(cancelled);
   sim.Schedule(std::make_shared<NamedEvent>(1.0, "A", &executed));
-  sim.Schedule(std::make_shared<NamedEvent>(3.0, "C", &executed));
+  auto cancelled = std::make_shared<NamedEvent>(2.0, "X", &executed);
+  sim.Schedule(cancelled);
   cancelled->Cancel();
+  sim.Schedule(std::make_shared<NamedEvent>(3.0, "B", &executed));
 
   std::ostringstream first;
   std::ostringstream second;
@@ -428,7 +467,7 @@ TEST_CASE("PrintEventList leaves the event list unchanged", "[simulator]") {
   REQUIRE(first.str() == second.str());
 
   sim.Run();
-  REQUIRE(executed == std::vector<std::string>{"A", "B", "C"});
+  REQUIRE(executed == std::vector<std::string>{"A", "B"});
   REQUIRE(sim.Now() == 3.0);
 }
 

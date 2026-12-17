@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -9,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "event.h"
 
@@ -48,29 +50,8 @@ struct ScheduledEvent {
  * Events are scheduled with delays and executed by the simulator.
  */
 class Simulator {
- private:
-  double time_;                ///< Current simulation time
-  bool log_events_;            ///< Whether to log events to console
-  std::size_t event_counter_;  ///< Counter for unique event IDs
-  std::priority_queue<detail::ScheduledEvent> event_queue_;
-
-  /// Width of a printed time: 4 digits, then a decimal point and the decimals
-  /// if there are any.
-  int TimeWidth() const {
-    return time_decimals > 0 ? 4 + 1 + time_decimals : 4;
-  }
-
-  /// Formats an event as "t=<time> | <ToString()>", used by the event log and
-  /// PrintEventList. A separate stream keeps std::cout's format unchanged.
-  std::string EventLine(double time, const Event& event) const {
-    std::ostringstream line;
-    line << std::fixed << std::setprecision(time_decimals)
-         << "t=" << std::setw(TimeWidth()) << time << " | " << event.ToString();
-    return line.str();
-  }
-
  public:
-  /// Number of decimals of the times in the event log and PrintEventList
+  /// Number of decimals of the times in the event log and PrintEventList.
   int time_decimals = 2;
 
   /**
@@ -125,7 +106,8 @@ class Simulator {
 
       time_ = event_time;
 
-      if (log_events_) std::cout << EventLine(time_, *event) << "\n";
+      if (log_events_)
+        std::cout << EventLine(time_, TimeWidth(), *event) << "\n";
 
       event->Action(*this);
     }
@@ -138,26 +120,67 @@ class Simulator {
    * executed: by time, and in order of scheduling for equal times.
    *
    * Cancelled events are still in the list until their time comes, so they
-   * are printed as well, marked with "(cancelled)". The event list itself
-   * is not changed.
+   * are printed as well, marked with "(cancelled)". All times are padded to
+   * the longest one, so the list lines up. The event list itself is not
+   * changed.
    *
    * @param out Stream to print to
    */
   void PrintEventList(std::ostream& out = std::cout) const {
-    std::ostringstream text;
-    text << std::fixed << std::setprecision(time_decimals)
-         << "Event list at t=" << time_ << ":\n";
-    if (event_queue_.empty()) text << "  (empty)\n";
+    // Take the events from a copy, so the simulation is not changed
+    std::vector<detail::ScheduledEvent> events;
+    for (auto queue = event_queue_; !queue.empty(); queue.pop())
+      events.push_back(queue.top());
 
-    auto queue = event_queue_;  // A copy, so the simulation is not changed
-    while (!queue.empty()) {
-      const auto& [time, id, event] = queue.top();
-      text << "  " << EventLine(time, *event);
+    // Pad every time to the longest one, so the list lines up
+    int width = TimeWidth();
+    for (const auto& scheduled : events)
+      width = std::max(width,
+                       static_cast<int>(FormatTime(scheduled.time, 0).size()));
+
+    std::ostringstream text;
+    text << "Event list at t=" << FormatTime(time_, 0) << ":\n";
+    if (events.empty()) text << "  (empty)\n";
+    for (const auto& [time, id, event] : events) {
+      text << "  " << EventLine(time, width, *event);
       if (event->IsCancelled()) text << " (cancelled)";
       text << "\n";
-      queue.pop();
     }
     out << text.str();
+  }
+
+ private:
+  double time_;                ///< Current simulation time
+  bool log_events_;            ///< Whether to log events to console
+  std::size_t event_counter_;  ///< Counter for unique event IDs
+  std::priority_queue<detail::ScheduledEvent> event_queue_;
+
+  /**
+   * @brief Returns the minimum width of a printed time: 4 digits, then a
+   * decimal point and the decimals if there are any.
+   */
+  int TimeWidth() const {
+    return time_decimals > 0 ? 4 + 1 + time_decimals : 4;
+  }
+
+  /**
+   * @brief Formats a time with time_decimals decimals, padded with spaces
+   * to at least width characters. A separate stream keeps std::cout's
+   * format unchanged.
+   */
+  std::string FormatTime(double time, int width) const {
+    std::ostringstream text;
+    text << std::fixed << std::setprecision(time_decimals) << std::setw(width)
+         << time;
+    return text.str();
+  }
+
+  /**
+   * @brief Formats an event as "t=<time> | <ToString()>", the line format of
+   * the event log and PrintEventList.
+   */
+  std::string EventLine(double time, int width, const Event& event) const {
+    return "t=" + FormatTime(time, width) + " | " + event.ToString();
   }
 };
 
