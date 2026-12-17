@@ -385,7 +385,7 @@ set(DESVU_BUILD_EXAMPLES OFF CACHE BOOL "Build DESVU examples" FORCE)
 # The archive of a version tag; CMake downloads it itself, so git is not needed
 FetchContent_Declare(
     desvu
-    URL https://github.com/VU-Course-Business-Simulation/DESVU/archive/refs/tags/v2.0.1.zip
+    URL https://github.com/VU-Course-Business-Simulation/DESVU/archive/refs/tags/v2.1.0.zip
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(desvu)
@@ -394,7 +394,7 @@ add_executable(your_target your_main.cpp)
 target_link_libraries(your_target PRIVATE desvu)
 ```
 
-Change `v2.0.1` to another version from the [tags](https://github.com/VU-Course-Business-Simulation/DESVU/tags) to use that version. `DOWNLOAD_EXTRACT_TIMESTAMP` needs CMake 3.24 or later; leave it out on older versions.
+Change `v2.1.0` to another version from the [tags](https://github.com/VU-Course-Business-Simulation/DESVU/tags) to use that version. `DOWNLOAD_EXTRACT_TIMESTAMP` needs CMake 3.24 or later; leave it out on older versions.
 
 ### Method 2: Direct Include
 
