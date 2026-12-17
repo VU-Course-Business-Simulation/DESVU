@@ -126,8 +126,10 @@ int main() {
 
 **Output:**
 ```
-t=   5.0 | This is PrintEvent!
+t=   5.00 | This is PrintEvent!
 ```
+
+Times are printed with 2 decimals. Set `time_decimals` to change that, for example `sim.time_decimals = 3;` before `sim.Run()`. The log does not change the format of your own output to `std::cout`.
 
 ### Statistics
 
@@ -251,6 +253,7 @@ Abstract base class for simulation events.
 Discrete event simulation engine.
 
 - **Constructor**: `Simulator(bool log_events = false)` - When `log_events = true` the DES log is printed.
+- **Member**: `int time_decimals = 2` - Number of decimals of the times in the DES log.
 - **Method**: `double Now() const` - Get current simulation time
 - **Method**: `void Schedule(std::shared_ptr<Event> event)` - Schedule an event
 - **Method**: `void Run(double until = -1.0)` - Run the simulation up to and including time `until` (or until no events are left if unlimited); the clock ends at `until` (or at the last event). Later events stay queued, so a next `Run` continues. Throws `std::invalid_argument` if `until` is earlier than `Now()`.

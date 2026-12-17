@@ -10,6 +10,7 @@
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using namespace desvu;
@@ -238,23 +239,60 @@ TEST_CASE("Event fields are readable", "[simulator]") {
   REQUIRE(second->IsCancelled());
 }
 
+// Runs the simulation and returns what it printed to std::cout
+std::string CaptureRun(Simulator& sim) {
+  std::ostringstream output;
+  std::streambuf* original = std::cout.rdbuf(output.rdbuf());
+  sim.Run();
+  std::cout.rdbuf(original);
+  return output.str();
+}
+
 // With logging on, the simulator prints each event's time and ToString(),
 // which is "Event()" unless the event type overrides it
 TEST_CASE("Simulator logs events", "[simulator]") {
-  std::ostringstream log;
-  std::streambuf* original = std::cout.rdbuf(log.rdbuf());
-  const std::ios::fmtflags original_flags = std::cout.flags();
-  const std::streamsize original_precision = std::cout.precision();
+  Simulator sim(true);
+  double exec_time = -1.0;
+  sim.Schedule(std::make_shared<TestEvent>(4.0, &exec_time));
+
+  REQUIRE(CaptureRun(sim) == "t=   4.00 | Event()\n");
+}
+
+// The number of decimals in the log can be changed; the time column grows
+// with it, so times below 10000 stay aligned
+TEST_CASE("Simulator logs times with time_decimals", "[simulator]") {
+  Simulator sim(true);
+  double exec_time = -1.0;
+  sim.Schedule(std::make_shared<TestEvent>(1.0624, &exec_time));
+  sim.Schedule(std::make_shared<TestEvent>(1234.5, &exec_time));
+
+  SECTION("three decimals") {
+    sim.time_decimals = 3;
+    REQUIRE(CaptureRun(sim) ==
+            "t=   1.062 | Event()\n"
+            "t=1234.500 | Event()\n");
+  }
+
+  SECTION("no decimals") {
+    sim.time_decimals = 0;
+    REQUIRE(CaptureRun(sim) ==
+            "t=   1 | Event()\n"
+            "t=1234 | Event()\n");
+  }
+}
+
+// Logging must not change how the user's own output to std::cout looks
+TEST_CASE("Simulator log leaves std::cout format unchanged", "[simulator]") {
+  const std::ios::fmtflags flags_before = std::cout.flags();
+  const std::streamsize precision_before = std::cout.precision();
 
   Simulator sim(true);
   double exec_time = -1.0;
   sim.Schedule(std::make_shared<TestEvent>(4.0, &exec_time));
-  sim.Run();
+  CaptureRun(sim);
 
-  std::cout.rdbuf(original);
-  std::cout.flags(original_flags);
-  std::cout.precision(original_precision);
-  REQUIRE(log.str() == "t=   4.0 | Event()\n");
+  REQUIRE(std::cout.flags() == flags_before);
+  REQUIRE(std::cout.precision() == precision_before);
 }
 
 // Test chained event scheduling

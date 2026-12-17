@@ -5,6 +5,7 @@
 #include <iostream>
 #include <memory>
 #include <queue>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -53,7 +54,16 @@ class Simulator {
   std::size_t event_counter_;  ///< Counter for unique event IDs
   std::priority_queue<detail::ScheduledEvent> event_queue_;
 
+  /// Width of a printed time: 4 digits, then a decimal point and the decimals
+  /// if there are any.
+  int TimeWidth() const {
+    return time_decimals > 0 ? 4 + 1 + time_decimals : 4;
+  }
+
  public:
+  /// Number of decimals of the times in the event log
+  int time_decimals = 2;
+
   /**
    * @brief Constructs a new Simulator.
    * @param log_events Whether to log events to console
@@ -106,9 +116,14 @@ class Simulator {
 
       time_ = event_time;
 
-      if (log_events_)
-        std::cout << "t=" << std::setw(6) << std::setprecision(1) << std::fixed
-                  << time_ << " | " << event->ToString() << "\n";
+      if (log_events_) {
+        // Formatted in a separate stream, so std::cout's format is unchanged
+        std::ostringstream line;
+        line << std::fixed << std::setprecision(time_decimals)
+             << "t=" << std::setw(TimeWidth()) << time_ << " | "
+             << event->ToString() << "\n";
+        std::cout << line.str();
+      }
 
       event->Action(*this);
     }
