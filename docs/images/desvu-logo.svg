@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="300" viewBox="0 0 820 300">
+<text x="24" y="160" font-family="Helvetica, Arial, 'Nimbus Sans', 'TeX Gyre Heros', sans-serif" font-weight="bold" font-size="170" letter-spacing="2"><tspan fill="#12335B">DES</tspan><tspan fill="#1792D1">VU</tspan></text>
+<line x1="30" y1="205" x2="780" y2="205" stroke="#12335B" stroke-width="4" stroke-linecap="round"/>
+<polygon points="796,205 778,195 778,215" fill="#12335B"/>
+<text x="782" y="241" font-family="Helvetica, Arial, 'Nimbus Sans', 'TeX Gyre Heros', sans-serif" font-style="italic" font-size="26" fill="#12335B">t</text>
+<circle cx="73.4" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="118.2" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="144.6" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="182.2" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="223.9" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="320.3" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="352.4" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="384.3" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="437.5" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="473.2" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="534.0" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="562.4" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="620.8" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<circle cx="657.6" cy="205" r="9" fill="#1792D1" stroke="white" stroke-width="2.5"/>
+<circle cx="692.4" cy="205" r="9" fill="#12335B" stroke="white" stroke-width="2.5"/>
+<text x="30" y="270" font-family="Helvetica, Arial, 'Nimbus Sans', 'TeX Gyre Heros', sans-serif" font-size="34" fill="#5B6573">Discrete-event simulation in C++</text>
+</svg>

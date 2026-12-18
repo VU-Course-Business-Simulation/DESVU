@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/desvu-logo.png" alt="DESVU: discrete-event simulation in C++" width="480">
+</p>
+
 # DESVU - Discrete Event Simulation Library
 
 [![CI](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml/badge.svg)](https://github.com/VU-Course-Business-Simulation/DESVU/actions/workflows/ci.yml)
